@@ -84,14 +84,22 @@ function memories(){
   const el=cell(grid,s.memos[m.id]?'':'none','<i class="peg"></i><div class="shot"><div style="--a:'+a+';--b:'+b+'">'+stickerArt.photo(m.id)+'</div><small>'+m.name.replace('くさ回しで','')+'</small></div>',i,m.name)
   el.style.setProperty('--r',[-3,2,-1,3,2,-2,3,-3,-2,3,-3,1][i]+'deg')
  })
- $('name').textContent=pick===null?'３匹の写真':stickers.memos[pick].name;$('seals').innerHTML=''
+ $('name').textContent=pick===null?'３匹の写真':stickers.memos[pick].name
+ // 見つけた話のフィルム。さわると、もう一度見られる
+ $('seals').replaceChildren(...tale.ids.map((id,i)=>{
+  const b=document.createElement('button'),seen=!!s.tale.seen[id]
+  b.className='reel '+tale.who(id)+(seen?'':' shut');b.disabled=!seen
+  b.innerHTML=i<4?'<svg viewBox="0 0 64 34"><path fill="#7fb862" stroke="#43281c" stroke-width="4" stroke-linejoin="round" d="M3 20C6 6 26 1 45 4C51 5 55 8 57 11L46 17L61 19C58 28 44 32 29 31C15 30 5 27 3 20Z"/></svg>':'<svg viewBox="-4 -3 34 45"><path fill="#fff6c4" stroke="#43281c" stroke-width="3" stroke-linejoin="round" d="M0 0V34L8 27L13 38L19 35L14 25H25Z"/></svg>'
+  b.setAttribute('aria-label',seen?'話をもう一度見る':'まだ見ていない話');b.onclick=()=>mate.act({type:'tale',id})
+  return b
+ }))
  const t=stickers.tally(s)
  $('diary').innerHTML=[['歩いた町',s.far],['返した',s.dun+' <small>回</small>'],['いちばん返せた旅',s.best+' <small>回</small>'],['夜逃げ',s.flights+' <small>回</small>']].map(([k,v])=>'<div class="trail">'+k+'<b>'+v+'</b></div>').join('')+'<div id="rest">'+[1,0,2].map(h=>stickerArt.hero(h,8)).join('')+'</div>'
  return t
 }
 function render(){
  const t=stickers.tally(s),memo=tab===last
- const key=JSON.stringify([tab,pick,s.album,s.memos,s.town,s.dun,s.best,s.flights,fresh])
+ const key=JSON.stringify([tab,pick,s.album,s.memos,s.tale,s.town,s.dun,s.best,s.flights,fresh])
  if(key===drawn)return
  drawn=key
  document.body.classList.toggle('memories',memo)

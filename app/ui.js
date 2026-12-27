@@ -60,12 +60,19 @@ function pose(id){
  $('sprite').src=sprites[state.hero][id].src
  $('layers').innerHTML=wearArt.outfit(state.hero,id,state.outfits[state.hero],state.levels,gear.gem(state))
 }
+// うとうとしている間は、小さな出来事では起きない
+let dozing=false
+function doze(on){
+ if(on===dozing)return
+ dozing=on;clearTimeout(reset);motion?.cancel();pose(on?8:0)
+}
 function react(id,ms=370){
+ if(dozing)return
  clearTimeout(reset);clearTimeout(nap)
  motion?.cancel();pose(id)
  const dir=state.hero===2?10:state.hero===1?-6:4
  if(!state.quiet)motion=$('face').animate([{transform:'translateY(0)'},{transform:'translateY(-'+(id===2?19:9)+'px) rotate('+dir+'deg)'},{transform:'translateY(0)'}],{duration:Math.min(ms,360),easing:'ease-out'})
- reset=setTimeout(()=>pose(0),ms)
+ reset=setTimeout(()=>pose(dozing?8:0),ms)
  nap=setTimeout(()=>{if(!state.active)pose(8)},45000)
 }
 function say(t){

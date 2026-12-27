@@ -55,3 +55,6 @@ footer{position:absolute;left:24px;right:12px;bottom:7px;display:flex;justify-co
 .memories #diary{background:none;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:52px 52px;gap:0 18px;align-content:start;padding:0 8px}
 .trail{display:flex;align-items:baseline;border-bottom:1.5px dashed #c9b48d;padding-top:16px;font-size:14px}.trail b{margin-left:auto;font-size:21px;color:#4e8a3e}
 #rest{position:absolute;left:0;right:0;bottom:-14px;height:66px;display:flex;justify-content:center;gap:2px}#rest img{width:58px;height:58px}
+/* 見つけた話のフィルム */
+.memories #seals{gap:2px;padding:5px 3px;background:#3a2a30;border-radius:3px}
+.reel{width:26px;height:32px;display:grid;place-items:center;background:#ffe9b8;border-radius:2px;transition:.12s}.reel.ton{background:#8f8fd0}.reel svg{width:20px;height:22px}.reel:hover:not(:disabled){scale:1.18}.reel.shut{background:#57444b;cursor:default}.reel.shut svg{filter:brightness(0);opacity:.35}

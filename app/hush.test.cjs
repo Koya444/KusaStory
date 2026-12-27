@@ -14,7 +14,7 @@ box.click=count;box.pause=stop;box.resume=()=>{active=true;pump()};box.act=actio
 const last=x=>x.ev.at(-1),step=x=>{const t=x.timer;x.timer=null;x.now+=t.ms;t.fn()}
 const brew=real=>`s.brew={step:3,total:3,end:3,grade:2,top:2,real:${real},direct:${real},ripe:true}`
 let x=app(brew(true))
-a.equal(last(x).event,'hush');a.equal(last(x).hush,'brew');a.equal(x.timer,null,'時間では開かない');a.deepEqual(Object.keys(last(x).brew),['step','total','grade'],'結果は画面に渡さない')
+a.equal(last(x).event,'hush');a.equal(last(x).hush,'brew');a.equal(x.timer,null,'時間では開かない');a.deepEqual(Object.keys(last(x).brew),['step','total','grade','sign'],'結果は画面に渡さない');a.equal(last(x).brew.sign,'')
 x.click(1);a(!x.s().at,'止まった直後の連打では開かない')
 x.now+=1300;x.act('reelStop');x.act({type:'retreat',run:0});a(!x.s().at)
 x.click(1);a.equal(last(x).event,'open');a.equal(last(x).notice,'at');a.equal(last(x).hush,'');a.equal(x.s().at,12);a.equal(x.s().total,52)

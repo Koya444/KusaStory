@@ -1,0 +1,36 @@
+/* 前兆の途中で、葉が一枚だけ横切る */
+.leafSign{position:absolute;left:0;top:0;width:24px;z-index:6;pointer-events:none;animation:leafGo 3.200s linear both}.leafSign svg{display:block;animation:leafTurn 1.100s ease-in-out infinite alternate}
+@keyframes leafGo{from{translate:236px 14px;opacity:0}12%{opacity:1}40%{translate:140px 54px}62%{translate:92px 42px}90%{opacity:1}to{translate:-26px 104px;opacity:0}}
+@keyframes leafTurn{from{rotate:-28deg}to{rotate:34deg}}
+#tale{position:absolute;inset:5px 4px 7px;z-index:43;border-radius:20px;overflow:hidden;background:#120d14}#tale[hidden]{display:none}
+#tale:after{content:'';position:absolute;inset:0;border-radius:20px;box-shadow:inset 0 0 0 3px #53362a;z-index:9;pointer-events:none}
+/* 暗がりに葉が一枚。それが止まったところから、丸く場面が開く */
+#tale .film{position:absolute;inset:0;clip-path:circle(0 at 50% 52%);transition:clip-path .75s cubic-bezier(.3,0,.2,1)}#tale.open .film{clip-path:circle(75% at 50% 52%)}
+#tale.close .film{clip-path:circle(0 at 50% 52%);transition-duration:.6s}
+#tale .fate{position:absolute;left:50%;top:50%;width:74px;margin:-20px -37px;z-index:6;opacity:0;pointer-events:none}#tale .fate svg{display:block}#tale.close .fate{animation:fateWait .62s ease-out both}
+@keyframes fateWait{from{opacity:0;scale:.6}40%{opacity:1;scale:1.1}60%{rotate:-7deg}80%{rotate:7deg}to{opacity:1;scale:1}}
+#tale.miss.close .fate{animation:fateWait .62s ease-out both,fateGone .8s .62s cubic-bezier(.5,0,.9,.6) forwards}@keyframes fateGone{20%{translate:-14px 4px;rotate:-16deg}to{translate:270px -96px;rotate:310deg;opacity:0}}
+#tale.hit.close .fate{animation:fateWait .62s ease-out both,fateGold .8s .62s ease-out forwards}@keyframes fateGold{from{opacity:1;filter:none}30%{opacity:1;scale:1.35;filter:sepia(1) saturate(5) hue-rotate(-12deg) brightness(1.25) drop-shadow(0 0 16px #ffe27a)}to{opacity:1;scale:1.15;filter:sepia(1) saturate(5) hue-rotate(-12deg) brightness(1.15) drop-shadow(0 0 9px #ffe27a)}}
+#tale .land,#tale .later{position:absolute;inset:0;width:100%;height:100%}#tale .later{opacity:0;transition:opacity 1.300s}#tale.present .later{opacity:1}
+/* 回想の中で、色があるのは葉っぱをのせた子だけ */
+#tale.past .actor:not(.a1)>div{filter:sepia(.6) saturate(.65);transition:filter 1.300s}#tale.past.present .actor:not(.a1)>div{filter:none}
+#tale .veil{position:absolute;inset:0;z-index:2;pointer-events:none}
+#tale .veil .leaf{position:absolute;left:50%;top:50%;width:66px;margin:-17px -33px;animation:leafDrop .9s cubic-bezier(.3,.1,.4,1) both}#tale.open .veil .leaf{opacity:0;transition:opacity .3s}
+@keyframes leafDrop{from{translate:70px -110px;rotate:50deg}35%{translate:-46px -62px;rotate:-34deg}70%{translate:26px -22px;rotate:24deg}to{translate:0 0;rotate:0deg}}
+#tale .veil b{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border:3px solid #fff6c4;border-radius:50%;box-shadow:0 0 12px #ffe98a;animation:tonRing 1.100s ease-out both}#tale .veil b:nth-child(2){animation-delay:.56s}#tale .veil b:nth-child(3){display:none}
+#tale .bars{position:absolute;inset:0;z-index:4;pointer-events:none;border-block:0 solid #120d14;transition:border-width .5s}#tale.open .bars{border-block-width:11px}#tale.close .bars{border-block-width:0}
+#tale .actor{position:absolute;bottom:20px;width:86px;height:86px;translate:-50% 0}#tale .actor>div,#tale .actor img{width:100%;height:100%;display:block}
+#tale .actor:before{content:'';position:absolute;left:18%;bottom:4%;width:64%;height:8px;border-radius:50%;background:#2a1b2e38}
+#tale .a3{width:98px;height:98px}#tale .slab{position:absolute;bottom:24px;width:88px;height:88px;translate:-50% 0}
+#tale.kappa3 .a1{bottom:16px;scale:1.150;animation:hold 1.200s ease-in-out infinite}@keyframes hold{50%{rotate:-3deg;translate:-52% 0}}
+/* 名前をもらった日。二匹は、丘の向こうから歩いてくる */
+#tale.kappa4 .a0{animation:comeL 1.300s .5s ease-out both}#tale.kappa4 .a2{animation:comeR 1.300s .7s ease-out both}@keyframes comeL{from{left:-20%}}@keyframes comeR{from{left:120%}}
+#tale .dust{position:absolute;inset:0;transition:opacity 1s}#tale.present .dust{opacity:0}#tale .dust i{position:absolute;width:52px;height:2px;border-radius:2px;background:#fff3d6a6;animation:dust 1.500s linear infinite}@keyframes dust{from{left:104%}to{left:-16%}}
+#tale .signs{position:absolute;left:41%;top:14px;height:70px;translate:-50% 0}#tale .signs circle{animation:tonStar .5s calc(1.200s + var(--i)*.2s) both}#tale .signs path{animation:tonLine 1s 2.700s both}
+#tale .word{position:absolute;top:17px;translate:-50% 0;z-index:5;max-width:calc(100% - 16px);width:max-content;word-break:auto-phrase;padding:4px 14px 5px;border-radius:14px;background:#fffaf0;border:2px solid #53362a;color:#4d3329;font-size:14px;line-height:19px;text-align:center}#tale .word[hidden]{display:none}
+#tale .word:after{content:'';position:absolute;left:var(--tip,50%);bottom:-6px;width:9px;height:9px;margin-left:-5px;background:#fffaf0;border:solid #53362a;border-width:0 2px 2px 0;rotate:45deg}
+#tale.ton3 .word{top:auto;bottom:104px}#tale.ton3 .actor{width:76px;height:76px;bottom:16px}
+/* 確定の光。ATの答えへそのままつながる */
+#tale .flash{position:absolute;inset:0;z-index:7;opacity:0;pointer-events:none;background:radial-gradient(circle closest-side,#fff 0 26%,#fff6b9 42%,#ffb3d3 58%,#a9d8ff 74%,#c4f0b4 86%,#c4f0b400)}
+#tale.sure .flash{animation:taleSure 1s .5s ease-in both}@keyframes taleSure{0%{opacity:0;scale:.2}45%{opacity:.55;scale:1}100%{opacity:1;scale:11}}
+.stacked #tale .actor{width:84px;height:84px;bottom:52px}.stacked #tale .word{top:70px}.stacked #tale .slab{bottom:128px;left:30%!important}.stacked #tale.ton2 .actor{width:70px;height:70px}.stacked #tale.ton3 .actor{width:70px;height:70px}.stacked #tale .signs{left:50%;top:70px;height:96px}.stacked #tale.ton3 .word{top:auto;bottom:140px}

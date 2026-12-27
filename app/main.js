@@ -4,7 +4,7 @@ const {fresh,play,finish,stock}=require('./model')
 const gear=require('./gear'),debt=require('./debt'),ton=require('./ton'),stickers=require('./stickers')
 const battle=require('./battle')
 const cycle=require('./cycle'),omen=require('./omen')
-const {randomInt}=require('node:crypto'),garden=require('./garden')
+const {randomInt}=require('node:crypto'),garden=require('./garden'),tale=require('./tale'),quirk=require('./quirk')
 const rules=require('./reels'),daily=require('./daily'),counter=require('./counter'),market=require('./market')
 let rustling=false,resting=null
 // 答えの直前。画面を止め、次のクリックで開く。judged：もう開いた回転
@@ -29,7 +29,7 @@ function resumeField(){
  pump()
 }
 function send(event='state',amount=0,extra){
- if(win&&!win.isDestroyed())win.webContents.send('data',{...s,daily:undefined,garden:view==='garden'&&event!=='tap'?s.garden:undefined,blooms:s.garden?.total,bud:null,report:view==='counter'&&event!=='tap'?counter.report(s):undefined,fieldHand,omen:undefined,brew:s.brew?{step:s.brew.step,total:s.brew.total,grade:s.brew.grade}:null,hush:hush?.kind||'',rustle:rustling?(s.omen.strong?2:1):0,eventOpen:inEvent(),view,active,err,event,amount,started,shown:win.isVisible?.()!==false&&!win.isMinimized?.(),scene:null,stuck:null,warn:0,...extra})
+ if(win&&!win.isDestroyed())win.webContents.send('data',{...s,daily:undefined,garden:view==='garden'&&event!=='tap'?s.garden:undefined,blooms:s.garden?.total,bud:null,odd:null,nod:!!s.nod,report:view==='counter'&&event!=='tap'?counter.report(s):undefined,fieldHand,omen:undefined,brew:s.brew?{step:s.brew.step,total:s.brew.total,grade:s.brew.grade,sign:s.brew.sign||''}:null,hush:hush?.kind||'',rustle:rustling?(s.omen.strong?2:1):0,eventOpen:inEvent(),view,active,err,event,amount,started,shown:win.isVisible?.()!==false&&!win.isMinimized?.(),scene:null,stuck:null,warn:0,...extra})
 }
 // 画面の大きさ。中身の並びは変えず、窓と絵をいっしょに拡大する
 const scales={small:1,mid:1.25,large:1.5,huge:2}
@@ -117,6 +117,8 @@ function settle(){
  const p=s.pending,reward=p.value,before=s.grass
  finish(s)
  omen.settle(s,p,randomInt)
+ tale.cast(s,randomInt,ton.stage(s),ton.ready(s))
+ const odd=quirk.step(s,randomInt)
  counter.settled(s,p,before)
  if(!battle.active(s))fieldHand=false
  if(p.run===s.run&&s.lastBattleSpin===s.spins&&s.fight?.cz&&!battle.active(s)){
@@ -127,7 +129,7 @@ function settle(){
  const stuck=stickers.commemorate(s)
  const bud=garden.step(s,randomInt,debt.busy(s)||!!s.notice||!watching())
  const warn=!s.burn&&debt.left(s)===30&&s.grass<debt.bill(s)?debt.bill(s)-s.grass:0
- save();send('win',reward+s.converted,{stuck,warn,bud})
+ save();send('win',reward+s.converted,{stuck,warn,bud,odd})
  queue=setTimeout(resumeField,s.notice==='curtain'?900:rules.after(s,p))
 }
 function beginRustle(){
@@ -165,12 +167,15 @@ function syncControl(){
 const watching=()=>view==='mini'&&!!win?.isVisible?.()
 // 見えていないときは止めずに進める
 function hold(kind){
+ // 最終話は、見ていないあいだに終わらせない
+ if(kind==='brew'&&!watching()&&!s.quiet&&!s.brew.told&&s.brew.tale&&tale.last(s.brew.tale))return
  if(!watching()){open(kind);return}
  hush={kind,at:Date.now()}
  save();send('hush')
 }
 function open(kind){
  hush=null
+ if(kind==='brew'&&story())return
  const rainbow=s.brew?.grade===4,before=s.grass
  if(kind==='judge'){judged=s.spins;settle();return}
  if(kind==='curtain'){if(!cycle.reveal(s))return}
@@ -184,6 +189,17 @@ function open(kind){
 }
 // 取り立て・夜逃げ・シール袋・旅行。回転の合間に自動で起きる。
 // お店を開いている間や、しまっている間は起こさない（見逃さないように）。
+// 前兆の答えの直前に、物語が割り込む。終わったところで答えが開く
+let rerun=''
+function story(){
+ if(!s.brew?.tale||s.brew.told||!watching()||s.quiet)return false
+ const d=new Date(),scene=tale.tell(s,d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate())
+ if(!scene)return false
+ if(scene.id==='ton4')s.ton.met=true
+ save();send('scene',0,{scene})
+ queue=setTimeout(()=>open('brew'),tale.lasts(scene.id))
+ return true
+}
 function happen(){
  if(debt.busy(s))return false
  const seen=view==='mini'&&win?.isVisible(),due=debt.due(s)
@@ -192,7 +208,6 @@ function happen(){
  let scene=null
  // 返済で受け取った袋は元の町で開き、くさ回し中でも旅立てる。
  if(s.packs>0)scene=debt.gift(s,randomInt)
- else if(ton.ready(s))scene=ton.find(s)
  else if(s.packed)scene=debt.travel(s)
  else if(due)scene=debt.collect(s,randomInt)
  else if(debt.canPack(s))scene=debt.buyPack(s,randomInt)
@@ -222,6 +237,12 @@ function pump(){
  if(s.omen){beginRustle();return}
  if(s.notice==='curtain'){hold('curtain');return}
  if(s.brew?.ripe){hold('brew');return}
+ if(rerun&&!s.pending&&watching()){
+  const id=rerun;rerun=''
+  send('scene',0,{scene:{type:'tale',id,again:true}})
+  resting=setTimeout(()=>{resting=null;pump()},tale.lasts(id))
+  return
+ }
  if(!s.pending){
   if(happen())return
   const before=s.grass,burning=refuel()
@@ -314,6 +335,8 @@ function action(a){
  if(a==='intro')return switchView('mini','intro')
  if(['shop','mini','album','counter','garden'].includes(a))return switchView(a)
  if(a?.type==='photo'){photo(a);return}
+ // 見た話は、シール帳の「思い出」から何度でも見られる
+ if(a?.type==='tale'){if(active&&!s.quiet&&s.tale.seen[a.id]){rerun=a.id;switchView('mini')}return}
  if(a==='burn'){
   const ok=debt.toggle(s)
   if(ok)save()
@@ -380,7 +403,7 @@ app.whenReady().then(async()=>{
  // 夜逃げのない版（v0.22まで）のセーブは、初回だけ控えを残してから引き継ぐ
  if(s.town===undefined&&!loadError&&fs.existsSync(file))try{fs.copyFileSync(file,path.join(dir,'progress-before-v0.23.json'),fs.constants.COPYFILE_EXCL)}catch{}
  s.trips??=0
- garden.init(ton.init(debt.init(battle.init(gear.init(s)))),randomInt)
+ tale.init(garden.init(ton.init(debt.init(battle.init(gear.init(s)))),randomInt))
  rules.restore(s.pending)
  let exchanged=0
  if(s.upper&&!loadError){
