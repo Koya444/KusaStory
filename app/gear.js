@@ -18,7 +18,7 @@ const gear = (()=>{
   const [legend,high,rare]=[[1,6,25],[3,15,50],[7,35,100],[14,60,100],[25,100,100],[45,100,100],[70,100,100]][quality]
   const rank=roll<legend?4:roll<high?3:roll<rare?2:1
   const old=s.stones[id],best=!old||rank>old.rank
-  const dust=old?Math.min(rank,old.rank):0
+  const dust=(old?Math.min(rank,old.rank):0)*(awake(s,'pinecone')?2:1)
   if(best)s.stones[id]={rank,plus:old?.plus||0}
   s.dust+=dust
   s.find={id,rank,dust,spin:s.spins,best}
@@ -124,12 +124,43 @@ const gear = (()=>{
   rainbow:['虹を射抜く','777が 1.3倍'],dewdrop:['虹の導き','777が 1.2倍'],moon:['月の加護','フリーズ 1.5倍'],
   moonsickle:['月光の一閃','上乗せが つづく'],stardust:['星の祝福','ラッシュ突入 1.3倍'],cloud:['天空への道','黄金獣 1.3倍'],
   sickle:['熟練の手さばき','草そろい 1.4倍'],bell:['幸運の音色','消えた前兆を よぶ'],bow:['七転び八起き','ATが つづきやすい'],
-  bag:['へそくり','返済の1割が もどる'],icicle:['氷結','敵を こおらせる'],crown:['王者の風格','ヌシに 先制の一撃'],straw:['農夫の知恵','くさ回しが お得に']
+  bag:['へそくり','返済の1割が もどる'],icicle:['氷結','敵を こおらせる'],crown:['王者の風格','ヌシに 先制の一撃'],straw:['農夫の知恵','くさ回しが お得に'],
+  // 戦い
+  knit:['ぬくぬく','最初の一撃を ふせぐ'],shell:['さざ波','戦いの間 すこしずつ回復'],blade:['日の出','必殺技が 早く出る'],
+  anchor:['どっしり','3つ揃いの技が 2倍'],snowstaff:['時の結晶','ヌシ戦が 1回転ながい'],goldfish:['もうひとすくい','ヌシ戦で 逆転しやすい'],leafsword:['若葉の腕だめし','野の敵の くさ2倍'],
+  // AT
+  candy:['甘い香り','チェリーの上乗せ 1.5倍'],flowerhat:['祭りばやし','豊穣ラッシュ +1回転'],wheat:['刈り入れ','ATの終わりに 1割おまけ'],uchiwa:['火の番','灯ろうの火が 1つのこる'],
+  // 前兆
+  fox:['化かし合い','外れた前兆が くさに'],conch:['潮のこえ','波の音がしたら 本物'],feather:['幸せの知らせ','ATに 直行しやすい'],bunny:['ひとっとび','天井が 100回転ちかい'],morning:['すみれ色の空','夜が ながい'],
+  // 普段のリール
+  hood:['お天道さま','5回はずれると そろう'],earflap:['ぽんぽん','2つ揃いが 3つに'],mill:['追い風','ときどき もう1回転'],
+  // くさ
+  acorn:['どんぐり山','20回転ごとに くさ'],coral:['海の宝箱','ときどき 宝箱'],sunflower:['朝のあいさつ','夜明けに くさ'],lantern:['夜道のあかり','夜は くさ1.5倍'],pearl:['涙の真珠','ヌシに負けても くさ'],rod:['花ひらく','花を見つけると くさ'],
+  // 集めもの・返済
+  cap:['探検家','花が 早く見つかる'],clover:['四つ葉のしるし','シール袋に もう1枚'],pinecone:['森の宝石','結晶が 2倍'],captain:['風まかせ','取り立てが 20回転おそい']
+ }
+ // 目ざめた装備がくれるくさ。１回ごとの量
+ const alms={acorn:150,coral:1000,sunflower:120,pearl:800,rod:200,fox:200,pirate:5000}
+ // くさをもらい、画面で見せるために覚えておく
+ function give(s,id,n=alms[id],plain){
+  if(!(duos[id]&&id!=='rainbow'?duo(s,id):awake(s,id)))return 0
+  if(!plain)n=Math.round(n*(s.seat||1))
+  s.grass+=n;(s.perks??=[]).push({id,n})
+  return n
  }
  const awake=(s,id,h=s.hero)=>s.levels?.[id]>=5&&!!s.outfits?.[h]?.includes(id)
- const resonant=s=>awake(s,'rainbow')&&awake(s,'dewdrop')
+ // ２つそろえて着けると出る力。[組, 名前, 店の一言]
+ const duos={
+  rainbow:[['rainbow','dewdrop'],'虹の共鳴','777が 2倍'],wedding:[['fox','lantern'],'狐の嫁入り','夜の外れが 本物に'],
+  rabbit:[['moon','bunny'],'月うさぎ','天井なら ATに直行'],pirate:[['captain','coral'],'海賊のお宝','たまに 大宝箱'],stall:[['candy','goldfish'],'夜店めぐり','上乗せ もうひとすくい']
+ }
+ const duo=(s,id,h=s.hero)=>duos[id][0].every(v=>awake(s,v,h))
+ const duoOf=id=>Object.keys(duos).find(k=>duos[k][0].includes(id))
+ const resonant=s=>duo(s,'rainbow')
  // 普段の回転で、装備がリールを書きかえる。hit：成功　空ぶりもある（虹の共鳴だけは、必ず当たる）
  function turn(s,draw){
+  // てんとう虫：５回続けて外れたら、つぎは必ずそろう
+  if(s.slump>=5&&awake(s,'hood'))return {by:'hood',hit:true,face:1+draw(2)}
   const bow=awake(s,'rainbow'),dew=awake(s,'dewdrop')
   if(bow||dew){
    const n=draw(1000)
@@ -141,6 +172,10 @@ const gear = (()=>{
    const n=draw(1000)
    if(n<20)return {by:'sickle',hit:true,face:0}
    if(n<40)return {by:'sickle',hit:false}
+  }
+  if(awake(s,'earflap')){
+   const n=draw(1000)
+   if(n<15)return {by:'earflap',hit:true,pair:true,face:draw(3)}
   }
   return null
  }
@@ -178,6 +213,6 @@ const gear = (()=>{
   const v=gem(s)
   return (v?.id===5&&count===1?v.power:0)+items.reduce((n,it)=>n+(s.outfits[s.hero][it.slot]===it.id&&check[it.when]?it.power*s.levels[it.id]:0),0)
  }
- return {skills,awake,resonant,turn,charms,gem,gems,ranks,drop,costGem,stats,total,items,slots,init,cost,offer,change,bonus}
+ return {skills,alms,give,awake,duos,duo,duoOf,resonant,turn,charms,gem,gems,ranks,drop,costGem,stats,total,items,slots,init,cost,offer,change,bonus}
 })()
 if(typeof module!=='undefined')module.exports=gear

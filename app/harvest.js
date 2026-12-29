@@ -65,8 +65,8 @@ const harvest=(()=>{
  function ascend(s){
   const bonus=s.risen?s.at+'G':s.entryG===0?'上限50G':'＋'+(s.entryG??5)+'G'
   award.className='ascension'
-  award.setAttribute('aria-label','天穹草原　'+bonus+'　配当８倍'+(s.rush?'　豊穣ラッシュ３G':''))
-  award.innerHTML='<div class="zenith">'+sky+'<div class="crownRay"></div><strong>天穹草原</strong><div class="skyTeam">'+many(3,i=>'<div class="pal" style="--i:'+i+'">'+cast(s,(s.hero+2+i)%3,true)+'</div>')+'</div><b>'+bonus+'　×8</b><small>'+(s.rush?'豊穣ラッシュ ３G':'')+(s.converted?'　＋'+s.converted.toLocaleString()+'くさ':'')+'</small></div>'
+  award.setAttribute('aria-label','天穹草原　'+bonus+'　配当８倍'+(s.rush?'　豊穣ラッシュ'+s.rush+'G':''))
+  award.innerHTML='<div class="zenith">'+sky+'<div class="crownRay"></div><strong>天穹草原</strong><div class="skyTeam">'+many(3,i=>'<div class="pal" style="--i:'+i+'">'+cast(s,(s.hero+2+i)%3,true)+'</div>')+'</div><b>'+bonus+'　×8</b><small>'+(s.rush?'豊穣ラッシュ '+s.rush+'G':'')+(s.converted?'　＋'+s.converted.toLocaleString()+'くさ':'')+'</small></div>'
   award.hidden=false
   clearTimeout(clearAward)
   clearAward=setTimeout(()=>{award.hidden=true;award.replaceChildren()},3750)

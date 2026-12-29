@@ -79,9 +79,16 @@ function opened(s,before){
  event(c,s.notice)
  if(s.risen){c.upper++;c.cut='sky'}
 }
+// 回転のあとに、装備からもらったくさ
+function earned(s,before){
+ const c=init(s,before)
+ if(!c)return
+ c.net+=s.grass-before
+ book(s,'gift')
+}
 function report(s){
  const c=init(s)
  if(!c)return null
  return {...c,date:s.daily.date,hints:daily.history(s)}
 }
-module.exports={init,book,sample,settled,opened,report}
+module.exports={init,book,sample,settled,opened,earned,report}

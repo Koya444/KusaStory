@@ -39,13 +39,16 @@ const reelRules=(()=>{
  }
  // 残りが多いATの7。回転は増えず、大量のくさが降る（cycle.temper）
  const windfall=s=>s.at>0&&!(s.fight?.king&&s.lastBattleSpin===s.spins)&&!s.added&&!!s.faces?.every(x=>x===4)
+ // 目ざめた装備の出番が終わるまで、つぎの回転を待つ。いくつか重なるときは、0.42秒ずつずれて始まる
+ const span={pirate:3500,rabbit:3050,mochi:1500,wheat:3250,uchiwa:3500,pearl:3050,coral:2100,fox:1950,acorn:1750,sunflower:1750,rod:1700}
+ const encore=s=>s.quiet?0:Math.max(0,...(s.perks||[]).map((p,i)=>i*420+(p.id==='stall'?p.at*850+850:span[p.id]||1500)),s.brew?.wedded&&s.brew.wedded===s.spins?3300:0)
  function after(s,p){
   const battle=s.lastBattleSpin===s.spins
   const special=battle&&s.fight?.special
   return Math.max(740,
    s.notice==='upper'?6550:0,
    s.notice==='at'?ceremony(p.mode==='freeze'?5:3,battle?s.fight:null)+150:0,
-   s.result?1050:0,windfall(s)?4000:0,p.cue?1060:0,
+   encore(s),s.result?1050:0,windfall(s)?4000:0,p.cue?1060:0,
    p.replaying?1620:0,p.mode==='freeze'?4100:0,
    battle?1250:0,battle&&s.fight.status!=='active'?2450:0,
    special?3320:0,s.notice?2300:0,s.added?2940+850*((s.chain?.length||1)-1):0,
@@ -95,6 +98,6 @@ const reelRules=(()=>{
   p.mode=delta===0?'perfect':'miss'
   return true
  }
- return {iceOf,long,shot,windfall,sure,calls,ceremony,ice,curtain,trial,verdict,hold,gift,toss,breath,skill,skillHit,duration,after,restore,rise,rewind,landAt,revealEnd,shown,delay,mask,canStop,press,open,step,end,freeze,position,index,land}
+ return {encore,iceOf,long,shot,windfall,sure,calls,ceremony,ice,curtain,trial,verdict,hold,gift,toss,breath,skill,skillHit,duration,after,restore,rise,rewind,landAt,revealEnd,shown,delay,mask,canStop,press,open,step,end,freeze,position,index,land}
 })()
 if(typeof module!=='undefined')module.exports=reelRules

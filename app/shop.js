@@ -114,10 +114,12 @@ const short=price=>s.grass<price
 function skillRow(it,lv){
  const v=gear.skills[it.id],el=$('skill')
  if(!v)return
- const mate={rainbow:'dewdrop',dewdrop:'rainbow'}[it.id]
+ const set=gear.duoOf(it.id),mate=set&&gear.duos[set][0].find(id=>id!==it.id)
  el.className=lv>=5?'on':''
  el.title=v[0]
- el.innerHTML='<i>'+skillArt.icon[it.id]+'</i><b>'+v[1]+'</b>'+(mate?'<u class="'+(gear.resonant(s)?'lit':'')+'" title="'+item(mate).name+'も★５で着けると 777が 2倍"><i>'+wearArt.svg(mate,(s.levels[mate]||0)>=5?5:1)+'</i>×2</u>':'')
+ el.innerHTML='<i>'+skillArt.icon[it.id]+'</i><b>'+v[1]+'</b>'+(set?'<u class="'+set+(gear.duo(s,set)?' lit':'')+'" title="'+item(mate).name+'も★５で着けると '+gear.duos[set][2]+'"><i>'+wearArt.svg(mate,(s.levels[mate]||0)>=5?5:1)+'</i>'+(set==='rainbow'?'×2':'<i>'+skillArt.duo[set]+'</i>')+'</u>':'')
+ // 相方の札にふれている間は、そろえたときの力を出す
+ if(set){const u=el.querySelector('u'),b=el.querySelector('b'),show=on=>{b.textContent=on?gear.duos[set][2]:v[1]};u.onpointerenter=()=>show(true);u.onpointerleave=()=>show(false)}
 }
 // ★５になった瞬間
 let awakenTimer
@@ -127,6 +129,21 @@ function awaken(id){
  box.className='s'+it.slot;box.innerHTML='<div class="spokes"></div><div class="ring"></div><div class="thing">'+wearArt.svg(id,5)+'</div>'+Array.from({length:18},(_,i)=>'<span style="--a:'+i*20+'deg;--d:'+(120+i*47%80)+'px;background:'+['#ffd447','#fff3a8','#ff9cc4','#8fd3f7'][i%4]+'"></span>').join('')+(v?'<div class="crest"><i>'+skillArt.icon[id]+'</i><b>'+v[0]+'</b></div>':'')
  box.hidden=false
  awakenTimer=setTimeout(()=>{box.hidden=true},3600)
+}
+// ２つがそろった瞬間。両側から寄ってきて、ひとつになる
+function unite(set){
+ const [ids,name]=gear.duos[set],box=$('awaken')
+ clearTimeout(awakenTimer);box.hidden=true;void box.offsetWidth
+ box.className='duo '+set
+ box.innerHTML='<div class="spokes"></div><div class="ring"></div>'+ids.map((id,i)=>'<div class="thing '+(i?'r':'l')+' s'+item(id).slot+'">'+wearArt.svg(id,5)+'</div>').join('')+Array.from({length:18},(_,i)=>'<span style="--a:'+i*20+'deg;--d:'+(120+i*47%80)+'px;background:'+['#ffd447','#fff3a8','#ff9cc4','#8fd3f7'][i%4]+'"></span>').join('')+'<div class="crest"><i>'+(skillArt.duo[set]||skillArt.icon.rainbow)+'</i><b>'+name+'</b></div>'
+ box.hidden=false
+ awakenTimer=setTimeout(()=>{box.hidden=true},3600)
+}
+let united=null
+function pairUp(){
+ const now=Object.keys(gear.duos).filter(k=>gear.duo(s,k)),key=s.hero,fresh=united?.key===key&&now.find(k=>!united.now.includes(k))
+ united={key,now}
+ if(fresh)setTimeout(()=>unite(fresh),s.awoken?3500:0)
 }
 $('awaken').onclick=()=>{$('awaken').hidden=true}
 function showItem(){
@@ -222,6 +239,7 @@ mate.listen(data=>{
   const spent=old.grass>s.grass||old.dust>s.dust
   if(spent)react('joy',old.dust>s.dust?'ほれ、きらっきらだ。':pick.t==='item'&&old.levels[pick.id]?'うん、いい手ざわりになった。':'まいど！ 大事にしてやってな。')
   if(old.grass>s.grass)pay()
+  pairUp()
   if(s.awoken)awaken(s.awoken)
   render();return hop($('doll'),'hop')
  }

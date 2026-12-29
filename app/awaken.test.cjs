@@ -3,7 +3,7 @@ const a=require('node:assert/strict'),{randomInt:r}=require('node:crypto')
 const m=require('./model'),g=require('./gear'),b=require('./battle'),c=require('./cycle'),d=require('./debt'),reels=require('./reels')
 const make=(set=[],lv=5,x={})=>{const s=d.init(b.init(g.init({...m.fresh(),total:1e9,nextRank:1,wins:[1,1,1]})));for(const id of set){s.levels[id]=lv;s.outfits[0][g.items.find(i=>i.id===id).slot]=id}return Object.assign(s,x)}
 for(const id in g.skills){a(g.items.some(i=>i.id===id),id);a(g.awake(make([id]),id));a(!g.awake(make([id],4),id));const off=make([id]);off.hero=1;a(!g.awake(off,id),'着けていない相棒には効かない')}
-a.equal(Object.keys(g.skills).length,13)
+a.deepEqual(Object.keys(g.skills).sort(),g.items.map(i=>i.id).sort(),"42種すべてに力がある")
 // ★５になると証が残り、夜逃げしても消えない
 {const s=make(['bow'],4,{grass:1e6});a(g.change(s,{type:'up',id:'bow',lv:4,hero:0}));a(s.medals.bow);s.grass=0;s.clock=d.period;s.stand=false;const x=d.collect(s,r);a.equal(x.type,'flee');a(s.medals.bow)
  const old=g.init({...m.fresh(),levels:{moon:5,cap:4}});a.deepEqual(old.medals,{moon:true})}

@@ -12,7 +12,9 @@ const debt=(()=>{
  // 取り立て屋の機嫌で±30%ぶれる。金額は前回の取り立て直後に決まっていて、ずっと見えている。
  const bill=s=>{const n=s.dun||0;return round(((s.trips>0?bills:first)[n]??bills[n]??bills.at(-1)*rise**(n-bills.length+1))*(s.mood??100)/100)}
  const temper=(s,draw)=>{s.mood=70+draw(61)}
- const left=s=>Math.max(0,period-(s.clock||0))
+ // 潮風の船長帽：取り立てが、すこし遅れてくる
+ const span=s=>period+(gears.awake(s,'captain')?20:0)
+ const left=s=>Math.max(0,span(s)-(s.clock||0))
  const busy=s=>!!(s.fight?.status==='active'||s.at||s.back||s.notice==='curtain'||s.omen||s.brew||s.pending)
  // 普段のくさ回しでは、期限を延ばせない。待ってもらえるのは最後の勝負だけ
  const due=s=>left(s)===0&&!busy(s)&&!s.burn?.last
@@ -29,7 +31,7 @@ const debt=(()=>{
  }
  // 消費元によらず、停止した１回転につき１つ進む。決着待ちも最後の勝負も期限は０のまま。
  function tick(s){
-  s.clock=Math.min(period,(s.clock||0)+1)
+  s.clock=Math.min(span(s),(s.clock||0)+1)
  }
  function travel(s){
   // 返し終えた町のお祭りを、すこし眺めてから旅立つ
@@ -48,11 +50,11 @@ const debt=(()=>{
  function buyPack(s,draw){
   const cost=packCost(s)
   s.grass-=cost;s.packAt=s.spins
-  return {type:'pack',cost,got:album.open(s,draw)}
+  return {type:'pack',cost,got:album.open(s,draw,gears.awake(s,'clover')?3:2)}
  }
  function gift(s,draw){
   s.packs--
-  return {type:'pack',cost:0,got:album.open(s,draw)}
+  return {type:'pack',cost:0,got:album.open(s,draw,gears.awake(s,'clover')?3:2)}
  }
  function flee(s,draw){
   const set=s.outfits[s.hero].filter(Boolean),stone=s.socket[s.hero]
@@ -66,7 +68,7 @@ const debt=(()=>{
   s.far=Math.max(s.far||0,s.town)
   Object.assign(s,{grass:0,levels:{},outfits:[0,1,2].map(()=>[null,null,null]),stones:Array(6).fill(null),socket:[null,null,null],dust:0,find:null,
    fang:false,lure:false,challenged:false,upper:false,wins:[0,0,0],cleared:[0,0],bossLosses:0,fight:null,reserved:false,drought:0,brew:null,burn:null,stood:false,packed:false,packs:0,dun:0,clock:0,town:back,flights:s.flights+1})
-  delete s.slain;delete s.market
+  delete s.slain;delete s.market;delete s.ember;delete s.slump;delete s.leap;delete s.seat;delete s.seats
   temper(s,draw)
   if(keep?.id){s.levels[keep.id]=keep.lv;s.outfits[s.hero][gears.items.find(i=>i.id===keep.id).slot]=keep.id}
   else if(keep){s.stones[keep.gem]={rank:keep.rank,plus:keep.plus};s.socket[s.hero]=keep.gem}
@@ -79,7 +81,7 @@ const debt=(()=>{
   s.burn=null
   if(s.grass<cost){
    // 足りないときは、残りのくさ全部で最後の勝負に出る（１回の取り立てにつき１度だけ）
-   if(s.stand&&!s.stood&&s.grass>=price(s)){
+   if(s.stand&&!s.stood&&(ease(s),s.grass>=price(s))){
     s.stood=true
     s.burn={from:s.grass,floor:0,goal:cost,spins:0,last:true}
     return {type:'stand',grass:s.grass,short:cost-s.grass,cost}
@@ -98,16 +100,49 @@ const debt=(()=>{
  const weight={straw:.1,cap:.15,crown:.45,sickle:.15,rod:.28,blade:.28,bow:.1,bell:.27,bag:.27,hood:.15,captain:.3,knit:.14,fox:.3,cloud:.32,mill:.23,anchor:.52,icicle:.26,candy:.3,rainbow:.6,clover:.29,shell:.24,bunny:.21,lantern:.38,stardust:.4,
   acorn:.23,leafsword:.15,sunflower:.16,morning:.24,wheat:.24,feather:.24,conch:.3,coral:.22,pearl:.42,earflap:.24,snowstaff:.52,pinecone:.24,flowerhat:.18,uchiwa:.28,goldfish:.27,moon:.45,moonsickle:.58,dewdrop:.52}
  // 目ざめた装備の、当たりが増えるぶん。虹の弓と虹のしずくは、そろうとさらに増える
- const lift={rainbow:.05,dewdrop:.04,moon:.09,moonsickle:.11,stardust:.09,bell:.12,crown:.03,cloud:.02,bow:.1,icicle:.02}
- function price(s){
+ const lift={rainbow:.05,dewdrop:.04,moon:.09,moonsickle:.11,stardust:.09,bell:.12,crown:.03,cloud:.02,bow:.1,icicle:.02,
+  anchor:.14,acorn:.03,flowerhat:.02,wheat:.02,goldfish:.02}
+ // ２つそろえた力のぶん
+ const pairs={rainbow:.14}
+ // くさ回しのレート。レートごとに別の台で、昼夜もハマりも台ごとに進む。１回の代金も、もらえるくさも、この倍になる
+ const rates=[.5,1,2,4],own=['phase','age','drought','slump','ember','leap','nextRank','bossLosses','reserved','nuts','gratis']
+ const seat=s=>s.seat||1,chosen=s=>rates.includes(s.rate)?s.rate:1
+ // 当たりや前兆の途中では、台を立てない
+ const live=s=>busy(s)?seat(s):chosen(s)
+ function sit(s,k){
+  const now=seat(s)
+  if(now===k||busy(s))return false
+  s.seats??={}
+  const next=s.seats[k]||{},keep=s.seats[now]={}
+  for(const key of own){
+   if(s[key]!==undefined)keep[key]=s[key]
+   if(next[key]===undefined)delete s[key];else s[key]=next[key]
+  }
+  delete s.seats[k];s.seat=k
+  return true
+ }
+ const price=s=>Math.ceil(fare(s)*live(s))
+ function fare(s){
   const [a,b,c]=!(s.slain>=2)?[65,54,12]:s.slain>=3&&s.trips>0?[65,40,7]:[60,45,9]
   const power=h=>b*s.outfits[h].reduce((n,id)=>n+(id?weight[id]*(s.levels[id]||0):0),0)+(s.socket[h]===5&&s.stones[5]?c*(s.stones[5].rank+s.stones[5].plus):0)
-  const rise=h=>1+Object.keys(lift).reduce((n,id)=>n+(gears.awake(s,id,h)?lift[id]:0),0)+(gears.awake(s,'rainbow',h)&&gears.awake(s,'dewdrop',h)?.14:0)
+  const rise=h=>1+Object.keys(lift).reduce((n,id)=>n+(gears.awake(s,id,h)?lift[id]:0),0)+Object.keys(pairs).reduce((n,k)=>n+(gears.duo(s,k,h)?pairs[k]:0),0)
   const full=Math.max(...[0,1,2].map(h=>(a+power(h))*rise(h)))
   // 麦わら帽子が目ざめていれば、少し安い。端数は切り上げて、見返りより安くしない
   return gears.awake(s,'straw')?Math.ceil(full*.95/5)*5:Math.round(full/5)*5
  }
+ // 最後の勝負で払えなくなったら、払えるレートまで下げてねばる
+ const ease=s=>{while(chosen(s)>1&&s.grass<price(s)&&live(s)===chosen(s))s.rate=chosen(s)/2}
  const free=s=>!!(s.at||s.back)
+ const bound=s=>seat(s)!==1&&busy(s)&&!s.pending&&(free(s)||s.gratis||s.grass>=price(s))
+ // 押すたびに、つぎのレートへ。くさ回し中は、払えないレートを飛ばす
+ function shift(s){
+  const was=chosen(s),i=rates.indexOf(was)
+  for(let n=1;n<rates.length;n++){
+   s.rate=rates[(i+n)%rates.length]
+   if(!s.burn||!burnEnd(s))return true
+  }
+  s.rate=was;return false
+ }
  function toggle(s){
   if(s.burn?.last)return false
   if(s.burn){s.burn=null;return true}
@@ -124,8 +159,11 @@ const debt=(()=>{
   return ''
  }
  function fuel(s){
-  if(!s.burn||burnEnd(s))return false
-  if(!free(s)){s.grass-=price(s);s.burn.spins++}
+  if(s.burn?.last)ease(s)
+  // くさ回しを止めても、レートを変えた台の勝負は、決着まで同じ代金で続ける
+  if(s.burn?burnEnd(s):!bound(s))return false
+  if(free(s));else if(s.gratis)delete s.gratis
+  else{s.grass-=price(s);if(s.burn)s.burn.spins++}
   s.extra++
   return true
  }
@@ -141,6 +179,6 @@ const debt=(()=>{
   const root=album.page(s)===album.towns.length-1?.5:s.town<(s.far||0)?.3:0
   return Math.round((root+k*(1-root))*1000)/1000
  }
- return {hold,lasts,bloom,period,tripAt,stay,packGap,init,bill,left,busy,due,tick,travel,packCost,canPack,buyPack,gift,collect,price,free,toggle,burnEnd,fuel}
+ return {hold,lasts,bloom,period,tripAt,stay,packGap,init,bill,left,busy,due,tick,travel,packCost,canPack,buyPack,gift,collect,price,rates,seat,chosen,live,sit,ease,bound,shift,free,toggle,burnEnd,fuel}
 })()
 if(typeof module!=='undefined')module.exports=debt

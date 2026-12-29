@@ -3,7 +3,7 @@
 ;(()=>{
  const el=id=>document.getElementById(id),stage=document.createElement('div')
  stage.id='awake';stage.setAttribute('aria-hidden','true');document.body.append(stage)
- let timers=[],spun=-1
+ let timers=[],spun=-1,paired=null
  const later=(ms,fn)=>timers.push(setTimeout(fn,Math.max(0,ms)))
  const snd=(ms,name,vol,rate=1)=>later(ms,()=>sounds.play(name,vol,{rate,loose:true}))
  function clear(){timers.forEach(clearTimeout);timers=[];stage.replaceChildren();document.querySelector('.awakeMoon')?.remove()}
@@ -26,12 +26,12 @@
  function shoot(s,p){
   const T=reelRules.shot,gone=Date.now()-s.started,at=(ms,fn)=>{if(ms>=gone-60)later(ms-gone,fn)}
   const cells=reels.map(c=>mid(c.canvas)),me=mid(el('face')),first=cells[0],y=first.y
-  const by=p.turn.by,hit=p.turn.hit,arrow=by==='rainbow'||by==='both',both=by==='both'
+  const by=p.turn.by,hit=p.turn.hit,arrow=by==='rainbow'||by==='both',both=by==='both',soft=['sickle','hood','earflap'].includes(by)
   if(both)at(T.go-230,()=>{
    const b=put('bridge','',stage.clientWidth/2,stage.clientHeight/2,stage.clientWidth,stage.clientHeight);setTimeout(()=>b.remove(),2100)
    snd(0,'swell',.45,1.3);snd(330,'flare',.5,1.15)
   })
-  at(T.go-160,()=>{react(4,900);el('face').animate([{filter:'none'},{filter:'brightness(1.35) drop-shadow(0 0 9px '+(by==='sickle'?'#b9f07a':'#ffe27a')+')'},{filter:'none'}],620)})
+  at(T.go-160,()=>{react(4,900);el('face').animate([{filter:'none'},{filter:'brightness(1.35) drop-shadow(0 0 9px '+(soft?'#b9f07a':'#ffe27a')+')'},{filter:'none'}],620)})
   if(arrow||both)at(T.go,()=>{
    const w=132,d=put('shotArrow',skillArt.arrow,me.x,me.y,w,32),turnTo=Math.atan2(y-me.y,first.x-me.x),deg=turnTo*57.3
    const to=(x,yy,r,o)=>({transform:'translate('+(x-me.x-w*.36)+'px,'+(yy-me.y)+'px) rotate('+r+'deg)',opacity:1,...o})
@@ -46,6 +46,18 @@
    snd(430,'stop',.5,1.7)
    later(470,()=>{const r=put('ripple',hit?'':'',x,y+(hit?0:18),30,30);r.classList.toggle('thin',!hit);setTimeout(()=>r.remove(),900);if(!hit)sparks(x,y+14,['#9fdcff','#d8f3ff'],6,24)})
   })
+  // てんとう虫が、リールの上を歩くように飛んでいく
+  else if(by==='hood')at(T.go-60,()=>{
+   const d=put('bug',skillArt.bug,me.x,me.y,38,38),to=(x,yy,r,o)=>({transform:'translate('+(x-me.x)+'px,'+(yy-me.y)+'px) rotate('+r+'deg)',...o})
+   snd(0,'rise',.3,1.7)
+   done(d.animate([to(me.x,me.y,20,{opacity:0}),to(first.x-40,y-34,70,{opacity:1,offset:.25}),to(cells[0].x,y,100,{offset:.45}),to((cells[0].x+cells[1].x)/2,y-22,80,{offset:.52}),to(cells[1].x,y,100,{offset:.59}),to((cells[1].x+cells[2].x)/2,y-22,80,{offset:.66}),to(cells[2].x,y,100,{offset:.73}),to(cells[2].x+70,y-90,30,{opacity:0})],{duration:1180}),d)
+  })
+  // ぽんぽんが、まん中でぽんっとはねる
+  else if(by==='earflap')at(T.go,()=>{
+   const c=cells[1],d=put('pompom',skillArt.pompom,me.x,me.y,34,34),to=(x,yy,k,o)=>({transform:'translate('+(x-me.x)+'px,'+(yy-me.y)+'px) '+k,...o})
+   snd(0,'miss',.35,1.5);snd(585,'stop',.5,1.5)
+   done(d.animate([to(me.x,me.y,'scale(.4)',{easing:'ease-out'}),to((me.x+c.x)/2,y-64,'scale(1)',{offset:.3,easing:'ease-in'}),to(c.x,y-6,'scale(1.3,.7)',{offset:.6,easing:'ease-out'}),to(c.x+34,y-52,'scale(.95,1.05)',{offset:.8,easing:'ease-in'}),to(c.x+64,y+60,'scale(1)',{opacity:0})],{duration:980}),d)
+  })
   else at(T.go,()=>{
    const d=put('mow',wearArt.svg('sickle',5),me.x,me.y,54,54),h=hit?y:y-first.h*.82
    snd(0,'miss',.45,1.1)
@@ -53,13 +65,14 @@
   })
   if(!hit){at(T.hits[0]-40,()=>{if(arrow)sounds.play('stop',.55,{rate:1.8,loose:true})});at(T.hits[0]+120,()=>react(5,520));return}
   T.hits.forEach((ms,i)=>at(ms,()=>{
+   if(p.turn.from[i]===p.faces[i])return
    const c=cells[i];reels[i].canvas.animate([{transform:'none',filter:'brightness(3)'},{transform:'scale(1.22)',filter:'brightness(1.5)',offset:.3},{transform:'none',filter:'none'}],{duration:360,easing:'ease-out'})
-   sparks(c.x,c.y,by==='sickle'?green:rain,by==='sickle'?7:10,by==='sickle'?34:48)
-   sounds.play(by==='sickle'?'grass':'chance',by==='sickle'?.4:.42,{rate:1+i*.17,loose:true})
+   sparks(c.x,c.y,by==='sickle'?green:rain,soft?7:10,soft?34:48)
+   sounds.play(by==='sickle'?'grass':'chance',soft?.4:.42,{rate:1+i*.17,loose:true})
   }))
   at(T.hits[2]+60,()=>{
    el('box').classList.add('hit')
-   if(by==='sickle')return
+   if(soft){if(by!=='sickle')react(2,900);return}
    sounds.play('impact',both?1:.8,{loose:true});snd(120,'flare',.5,both?1.25:1.1);if(both){snd(250,'sparkle',.45,1.3);snd(420,'voice'+s.hero,.4,1.2)}
    el('buddy').animate(Array.from({length:9},(_,i)=>({translate:i%8?(i%2?5:-5)*(1-i/9)+'px '+(i%3-1)*3+'px':'0 0'})),320)
    react(2,1200)
@@ -74,6 +87,7 @@
    setTimeout(()=>d.remove(),end-240)
   })
  }
+ window.awakeStage={stage,later,snd,mid,put,done,sparks,el}
  const slash=(ms,i)=>later(ms,()=>{
   const d=put('slash',skillArt.crescent,stage.clientWidth*(.42+i%2*.16),stage.clientHeight*.5,300,170)
   done(d.animate([{transform:(i%2?'scaleX(-1) ':'')+'rotate(26deg) scale(.3)',opacity:0,clipPath:'inset(0 100% 0 0)'},{transform:(i%2?'scaleX(-1) ':'')+'rotate(-8deg) scale(1.05)',opacity:1,clipPath:'inset(0 0 0 0)',offset:.4},{transform:(i%2?'scaleX(-1) ':'')+'rotate(-22deg) scale(1.15)',opacity:0,clipPath:'inset(0 0 0 100%)'}],{duration:460,easing:'ease-out'}),d)
@@ -145,6 +159,10 @@
  }
  mate.listen(s=>{
   if(s.awoken&&!s.quiet){snd(0,'swell',.55,1.15);snd(880,'impact',.9);snd(960,'flare',.55,1.1);snd(1150,'sparkle',.45,1.15);snd(1250,'voice'+s.hero,.4,1.1)}
+  // 店で２つがそろった音
+  const sets=Object.keys(gear.duos).filter(k=>gear.duo(s,k)),newly=paired&&paired.hero===s.hero&&sets.some(k=>!paired.sets.includes(k))
+  paired={hero:s.hero,sets}
+  if(newly&&!s.quiet&&s.view==='shop')setTimeout(()=>{sounds.play('swell',.5,{rate:1.25,loose:true});for(const [ms,n,v,r] of [[760,'impact',.9,1.1],[820,'flare',.5,1.25],[1000,'sparkle',.45,1.3],[1150,'voice'+s.hero,.4,1.15]])setTimeout(()=>sounds.play(n,v,{rate:r,loose:true}),ms)},s.awoken?3500:0)
   if(s.quiet||!s.active||s.view!=='mini'){if(!s.awoken&&(s.quiet||!s.active))clear();return}
   const p=s.pending,on=id=>gear.awake(s,id)
   if(s.event==='spin'&&p&&spun!==s.spins){
@@ -162,5 +180,6 @@
   if((s.event==='reveal'||s.event==='win')&&s.notice==='return'&&on('bow'))ribbon()
   if(s.event==='open'&&s.notice==='cz'&&s.fight?.struck)strike(s.fight.struck)
   if(s.event==='scene'&&s.scene?.back)purse(s.scene.back)
+  window.perkView?.(s,on)
  })
 })()

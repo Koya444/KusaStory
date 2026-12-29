@@ -141,7 +141,7 @@ mate.listen(s=>{
  harvest(s)
  const turn=s.event==='win'&&b&&b.turn&&s.lastBattleSpin===s.spins
  $('hunt').hidden=!s.eventOpen
- $('hunt').textContent=battle.active(s)&&b.king?'黄金獣 '+(b.limit-b.turn)+'G':s.back?'残照 '+(s.notice==='curtain'?0:s.back)+'G':s.rush?'豊穣 '+s.rush+'G　AT '+s.at+'G':s.at?(s.upper?'極AT ':'AT ')+s.at+'G':b?.cz?'CZ '+Math.max(1,8-b.turn)+'G':battle.active(s)&&b.limit?'強敵 '+(b.limit-b.turn)+'G':'⚔'
+ $('hunt').textContent=battle.active(s)&&b.king?'黄金獣 '+(b.limit-b.turn)+'G':s.back?'残照 '+(s.notice==='curtain'?0:s.back)+'G':s.rush?'豊穣 '+s.rush+'G　AT '+s.at+'G':s.at?(s.upper?'極AT ':'AT ')+s.at+'G':b?.cz?'CZ '+Math.max(1,(b.limit||8)-b.turn)+'G':battle.active(s)&&b.limit?'強敵 '+(b.limit-b.turn)+'G':'⚔'
  $('hunt').classList.toggle('gold',!!s.at)
  $('hunt').classList.toggle('chance',battle.active(s)&&b.id===2)
  if(s.event==='intro')seen=false
@@ -168,8 +168,16 @@ mate.listen(s=>{
  $('info').classList.toggle('short',s.active&&rest<=60&&s.grass<need)
  const spare=Math.floor(s.total/10)+(s.extra||0)-s.spins-Number(!!s.pending)
  // くさ回し中でも、ストックが残っている間はそちらを先に使う
- $('stock').textContent=s.burn&&(s.burn.last||spare<1)?(debt.free(s)?'無料':'−'+price)+'／回':'ストック '+spare
- $('stock').title=s.burn?.last?'３匹が最後の勝負中':s.burn?'くさ回し中（ストックが切れたら1回 '+price+' くさ） ・ 押すと止まる':'押すと、くさ回し（１回 '+price+' くさ。AT中は無料）'
+ // レートを変えた台は、ストックより先に、くさで回る。勝負の途中なら、止めても決着まで続く
+ const seat=debt.live(s),rate=debt.chosen(s),paying=s.burn?s.burn.last||seat!==1||spare<1:debt.seat(s)!==1&&debt.busy(s)&&(debt.free(s)||s.grass>=price)
+ $('stock').textContent=paying?(debt.free(s)||s.gratis?'無料':'−'+price)+'／回':'ストック '+spare
+ document.body.dataset.rate=paying?seat:''
+ $('rate').textContent=rate===.5?'½':rate;$('rate').dataset.rate=rate
+ $('rate').classList.toggle('waiting',paying&&seat!==rate)
+ $('rate').title='くさ回しのレート '+rate+'倍 ・ 代金も、もらえるくさも '+rate+'倍'+(paying&&seat!==rate?'（いまの勝負が終わったら変わる）':'')
+ $('rate').setAttribute('aria-label',$('rate').title)
+ if(!s.quiet&&s.event==='rate')$('rate').animate([{transform:'rotateY(0) scale(1)'},{transform:'rotateY(180deg) scale(1.35)'},{transform:'rotateY(360deg) scale(1)'}],{duration:380,easing:'ease-out'})
+ $('stock').title=s.burn?.last?'３匹が最後の勝負中':s.burn?'くさ回し中（'+(seat===1?'ストックが切れたら':'')+'1回 '+price+' くさ） ・ 押すと止まる':'押すと、くさ回し（１回 '+price+' くさ。AT中は無料）'
  $('stock').classList.toggle('burning',!!s.burn)
  if(!s.quiet&&s.event==='burn')$('stock').animate([{transform:'scale(.8)'},{transform:'scale(1.18)'},{transform:'none'}],300)
  if(!s.quiet&&s.event==='burnNo')for(const el of [$('cash'),$('stock')])el.animate([0,-5,5,-4,3,0].map(x=>({translate:x+'px 0',color:'#d5322c'})),420)
@@ -269,6 +277,7 @@ $('pals').replaceChildren(...dirs.map((d,h)=>{
  return b
 }))
 $('info').onclick=()=>mate.act('counter')
+$('rate').onclick=()=>mate.act('rate')
 $('stock').onclick=()=>mate.act('burn')
 $('later').onclick=()=>{seen=true;$('intro').hidden=true}
 $('closeApp').onclick=()=>mate.act('exit')

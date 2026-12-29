@@ -29,7 +29,8 @@ function quietResult(s){
   return (f.special?f.move+' ':'')+'−'+f.damage
  }
  if(s.warn)return 'あと '+s.warn.toLocaleString()+' くさ'
- if(s.amount)return '＋'+s.amount.toLocaleString()+' くさ'
+ const got=(s.amount||0)+(s.perks||[]).reduce((a,p)=>a+(p.n||0),0)
+ if(got)return '＋'+got.toLocaleString()+' くさ'
  return ''
 }
 if(typeof module!=='undefined')module.exports=quietResult

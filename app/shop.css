@@ -150,3 +150,9 @@ body.own #next{display:none}
 #awaken span{width:10px;height:10px;top:295px;border-radius:60% 0 60% 40%;animation:awBit 1.3s .88s cubic-bezier(.1,.7,.4,1) both}@keyframes awBit{from{transform:rotate(var(--a)) translateX(0);opacity:1}70%{opacity:1}to{transform:rotate(var(--a)) translateX(var(--d)) rotate(240deg);opacity:0}}
 #awaken .crest{top:408px;display:flex;align-items:center;gap:9px;padding:7px 20px 7px 13px;border-radius:26px;background:linear-gradient(#fff7d6,#ffdc79);border:3px solid #a4570a;box-shadow:0 0 22px #ffcf4a;animation:awCrest .4s 1.35s cubic-bezier(.3,1.6,.5,1) both}
 #awaken .crest i{width:34px;height:34px}#awaken .crest b{font-size:22px;color:#7a3d0c}@keyframes awCrest{from{scale:0}}
+/* ２つそろえる札と、そろった瞬間 */
+#skill{position:relative}#skill u{position:absolute;right:-4px;top:-27px;height:25px;padding:0 6px;border-radius:13px;cursor:help}#skill u i{width:21px;height:21px}#skill u.wedding.lit{background:linear-gradient(90deg,#5b6fd0,#f58a4b)}#skill u.rabbit.lit{background:linear-gradient(90deg,#e0a21c,#f7cf55)}#skill u.pirate.lit{background:linear-gradient(90deg,#2f86c9,#e0a21c)}#skill u.stall.lit{background:linear-gradient(90deg,#f0505c,#5fb4ff)}
+#awaken.duo .thing{width:118px;height:118px;top:240px}#awaken.duo .thing.s0{height:72px;top:266px}
+#awaken.duo .l{animation:duoL 3.6s both}#awaken.duo .r{animation:duoR 3.6s both}
+@keyframes duoL{from{transform:translateX(-330px) rotate(-50deg)}21%{transform:translateX(-14px) scale(.9);filter:none}24%{filter:brightness(2.2)}33%,100%{transform:translateX(-66px) rotate(-8deg);filter:none}}
+@keyframes duoR{from{transform:translateX(330px) rotate(50deg)}21%{transform:translateX(14px) scale(.9);filter:none}24%{filter:brightness(2.2)}33%,100%{transform:translateX(66px) rotate(8deg);filter:none}}

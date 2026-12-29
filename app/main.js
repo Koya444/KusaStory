@@ -28,7 +28,7 @@ function resumeField(){
  pump()
 }
 function send(event='state',amount=0,extra){
- if(win&&!win.isDestroyed())win.webContents.send('data',{...s,daily:undefined,garden:view==='garden'&&event!=='tap'?s.garden:undefined,blooms:garden.count(s),wreath:s.garden?.wear??null,judge:s.judge?{tone:s.judge.tone,odd:s.judge.win&&s.judge.tone===0}:null,bud:null,odd:null,nod:!!s.nod,report:view==='counter'&&event!=='tap'?counter.report(s):undefined,fieldHand,omen:undefined,brew:s.brew?{step:s.brew.step,total:s.brew.total,grade:s.brew.grade,sign:s.brew.sign||'',...(s.brew.rung===s.spins?{rung:true}:{})}:null,hush:hush?.kind||'',rustle:rustling?(s.omen.strong?2:1):0,eventOpen:inEvent(),view,active,err,event,amount,started,shown:win.isVisible?.()!==false&&!win.isMinimized?.(),scene:null,stuck:null,warn:0,...extra})
+ if(win&&!win.isDestroyed())win.webContents.send('data',{...s,daily:undefined,garden:view==='garden'&&event!=='tap'?s.garden:undefined,blooms:garden.count(s),wreath:s.garden?.wear??null,judge:s.judge?{tone:s.judge.tone,odd:s.judge.win&&s.judge.tone===0}:null,bud:null,odd:null,nod:!!s.nod,report:view==='counter'&&event!=='tap'?counter.report(s):undefined,fieldHand,omen:undefined,brew:s.brew?{step:s.brew.step,total:s.brew.total,grade:s.brew.grade,sign:s.brew.sign||'',...(s.brew.rung===s.spins?{rung:true}:{}),...(s.brew.wedded===s.spins?{wedded:s.spins}:{}),...(s.brew.echo?{echo:true}:{})}:null,hush:hush?.kind||'',rustle:rustling?(s.omen.strong?2:1):0,eventOpen:inEvent(),view,active,err,event,amount,started,shown:win.isVisible?.()!==false&&!win.isMinimized?.(),scene:null,stuck:null,warn:0,...extra})
 }
 // 画面の大きさ。中身の並びは変えず、窓と絵をいっしょに拡大する
 const scales={small:1,mid:1.25,large:1.5,huge:2}
@@ -136,7 +136,9 @@ function settle(){
  }
  debt.tick(s)
  const stuck=stickers.commemorate(s)
- const calm=!debt.busy(s)&&!s.notice&&watching(),bud=garden.step(s,randomInt,!calm)
+ const calm=!debt.busy(s)&&!s.notice&&watching(),bud=garden.step(s,randomInt,!calm),gained=s.grass
+ if(bud&&gear.awake(s,'cap')){s.garden.next=s.spins+Math.ceil((s.garden.next-s.spins)/2);s.perks.push({id:'cap'})}
+ if(bud&&gear.give(s,'rod'))counter.earned(s,gained)
  const ring=bud||odd?null:garden.wreath(s,!calm||s.quiet)
  const warn=!s.burn&&debt.left(s)===30&&s.grass<debt.bill(s)?debt.bill(s)-s.grass:0
  save();send('win',reward+s.converted,{stuck,warn,bud,odd:odd||ring})
@@ -203,7 +205,7 @@ function open(kind){
  counter.opened(s,before)
  if(hint)menu()
  save();send(kind==='curtain'?'reveal':'open',0,{stuck,hint,odd})
- queue=setTimeout(resumeField,kind==='curtain'?(s.notice==='return'?rules.hold(s):hint?4500:2450):s.notice==='at'?rules.ceremony(rainbow?5:3)+150:s.notice?1900:1100)
+ queue=setTimeout(resumeField,Math.max(rules.encore(s),kind==='curtain'?(s.notice==='return'?rules.hold(s):hint?4500:2450):s.notice==='at'?rules.ceremony(rainbow?5:3)+150:s.notice?1900:1100))
 }
 // 取り立て・夜逃げ・シール袋・旅行。回転の合間に自動で起きる。
 // お店を開いている間や、しまっている間は起こさない（見逃さないように）。
@@ -244,13 +246,17 @@ function happen(){
 }
 // ストックが切れたら、くさを払って回す。最後の勝負では必ず払って回す。
 function refuel(){
+ if(s.burn?.last)debt.ease(s)
  const end=debt.burnEnd(s)
  if(end){
   if(end==='goal')s.burnSaved=(s.burnSaved||0)+1
   s.burn=null
   save();send('burnEnd',0,{stuck:stickers.commemorate(s),scene:{type:'burnEnd',end}});menu()
  }
- return s.burn&&(s.burn.last||stock(s)<1)?debt.fuel(s):false
+ // レートを変えた台では、クリックのストックより先に、くさで回す
+ const pay=s.burn?s.burn.last||debt.live(s)!==1||stock(s)<1:debt.bound(s)
+ if(debt.sit(s,pay?debt.chosen(s):1))s.nextRank??=battle.rank(randomInt,0,s)
+ return pay?debt.fuel(s):false
 }
 function pump(){
  if(!active||hush||resting||timer||queue||s.pending?.hand&&started)return
@@ -363,6 +369,9 @@ function action(a){
   const ok=debt.toggle(s)
   if(ok)save()
   send(ok?'burn':'burnNo');menu();pump();return
+ }
+ if(a==='rate'){
+  send(debt.shift(s)?'rate':'burnNo');save();pump();return
  }
  if(a?.type==='sound'){s.sound=a.value;save();send('sound');menu();return}
  if(['bgm','bgmScope','seScope'].includes(a?.type)){s[a.type]=a.value;save();send('bgm');menu();return}

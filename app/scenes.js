@@ -127,6 +127,7 @@ const scenes=(()=>{
   }
   if(s.event==='win'&&(s.notice||reelRules.windfall(s)))setTimeout(folk.cheer,450)
   if(s.event==='burn')sounds.play(s.burn?'lever':'stop',.5,{loose:true})
+  if(s.event==='rate')sounds.play('bet',.45,{rate:({.5:.8,1:1,2:1.15,4:1.35})[debt.chosen(s)],loose:true})
   if(s.event==='burnNo')sounds.play('stop',.4,{rate:.6,loose:true})
   // 最後の勝負の間だけ、払うたびにチャリン
   if(s.event==='spin'&&s.burn?.last&&s.pending?.burn&&!debt.free(s))sounds.play('bet',.4,{loose:true})

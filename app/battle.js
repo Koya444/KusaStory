@@ -1,5 +1,6 @@
 'use strict'
 const battle=(()=>{
+ const gears=typeof gear==='undefined'?require('./gear'):gear
  const enemies=[
   {name:'ワルカブ',place:'朝露の畑',hp:49,atk:7,gold:50},
   {name:'ドクダケ',place:'木もれ日の森',hp:175,atk:13,gold:145},
@@ -58,10 +59,11 @@ const battle=(()=>{
   f.maxLife=f.left
   if(f.cz||f.king){
    const key=f.king?'lure':'fang'
-   f.charm=!!s[key]
+   f.charm=!!s[key]&&(s.seat||1)<=1
    if(f.charm)s[key]=false
-   f.limit=f.king?(f.charm?7:5):8
+   f.limit=f.king?(f.charm?7:5):gears.awake(s,'snowstaff')?9:8
   }else if(f.elite)f.limit=f.elite===2?5:7
+  if(gears.awake(s,'blade'))f.gauge[s.hero]=1
  }
  function king(s){
   if(!s.at||active(s)||s.upper||s.rush||s.challenged||s.back)return false
@@ -111,7 +113,7 @@ const battle=(()=>{
   const [move,mult]=strike(p.faces)
   s.lastBattleSpin=s.spins
   b.turn++
-  const h=p.hero
+  const h=p.hero,has=id=>gears.awake(s,id,h)
   b.actor=h
   b.missed=!!p.whiff
   if(!b.missed)b.gauge[h]=(b.gauge[h]+1)%charge
@@ -119,13 +121,18 @@ const battle=(()=>{
   b.move=b.missed?'空振り':b.special?skills[h].name:move
   b.heal=h===0&&b.special?Math.min(10,max-b.hp):0
   if(b.special&&p.healGem)b.heal=Math.min(max-b.hp,b.heal+p.healGem)
+  b.wave=has('shell')&&b.hp+b.heal<max?Math.min(3,max-b.hp-b.heal):0
+  b.heal+=b.wave
   b.hp+=b.heal
   b.extra=0
   if(h===1&&b.special)b.extra=e.atk*2
   if(h===2)b.extra=(mult>1?Math.ceil(p.atk/2):0)+(b.special?2*p.atk:0)
   if(!b.missed&&p.pairGem&&mult===1.5)b.extra+=p.pairGem
   if(b.id===2)b.roll=bossRoll(p)
-  b.damage=b.missed?0:(b.roll?.amount??Math.round(p.atk*mult))+b.extra
+  const blow=b.roll?.amount??Math.round(p.atk*mult)
+  b.heavy=!b.missed&&new Set(p.faces).size===1&&has('anchor')
+  if(b.heavy)b.extra+=blow
+  b.damage=b.missed?0:blow+b.extra
   if((b.cz||b.king)&&p.faces.every(x=>x===4))b.damage=Math.max(b.damage,b.left)
   b.left=Math.max(0,b.left-b.damage)
   b.hit=b.left?incoming(e,p.def,h,b.special):0
@@ -134,6 +141,9 @@ const battle=(()=>{
   // つららの剣：敵がこおりついて、殴りかかれない
   b.iced=!!(p.ice&&b.hit)
   if(b.iced)b.hit=0
+  // 雪んこ帽：１回だけ、かわりに受けとめる
+  b.shield=!!(b.hit&&!b.warmed&&has('knit'))
+  if(b.shield){b.warmed=true;b.hit=0}
   b.hp=Math.max(0,b.hp-b.hit)
   // A lethal counterattack ends the fight before reflection.
   if(!b.missed&&h===1&&b.hit&&b.hp){
@@ -143,11 +153,13 @@ const battle=(()=>{
    b.left=Math.max(0,b.left-reflected)
   }
   // ヌシ戦の土壇場。負けるはずの最後の一撃が、決まった確率で逆転になる（抽選は回転の始めに済んでいる）
-  b.turnabout=!!(b.cz&&p.guts&&b.left&&(!b.hp||b.turn>=8))
+  b.turnabout=!!(b.cz&&p.guts&&b.left&&(!b.hp||b.turn>=(b.limit||8)))
   if(b.turnabout){b.damage+=b.left;b.left=0;b.missed=false;b.hit=0;b.hp=Math.max(1,b.hp)}
   if(!b.left){
    b.status='won'
-   b.reward=b.king?e.gold:e.gold*(s.wins[b.id]===0?2:1)
+   b.bounty=b.id!==2&&has('leafsword')
+   b.reward=b.king?e.gold:e.gold*(s.wins[b.id]===0?2:1)*(b.bounty?2:1)
+   b.reward=Math.round(b.reward*(s.seat||1))
    s.grass+=b.reward
    if(b.king)s.kingWins=(s.kingWins||0)+1
    else s.wins[b.id]++
@@ -159,14 +171,14 @@ const battle=(()=>{
     ;(s.blooms[here]??=[0,0,0,0,0])[b.tier]++
    }
    if(b.elite)s.cleared[b.id]=Math.max(s.cleared[b.id],b.elite)
-  }else if(!b.hp||b.turn>=(b.cz?8:b.king||b.elite?b.limit:Infinity))b.status='lost'
+  }else if(!b.hp||b.turn>=(b.cz?b.limit||8:b.king||b.elite?b.limit:Infinity))b.status='lost'
  }
  // この回転でヌシ戦の答えが出るか。答えは、次のクリックまで伏せる
  function decisive(s){
   if(!active(s)||!s.fight.cz||s.pending?.run!==s.run)return false
   const t=structuredClone(s)
   resolve(t,t.pending)
-  return t.fight.status==='lost'||t.fight.status==='won'&&t.fight.turn>=7
+  return t.fight.status==='lost'||t.fight.status==='won'&&t.fight.turn>=(t.fight.limit||8)-1
  }
  return {king,decisive,encounter,enterCZ,ceiling,rank,bosses,opponent,bossRoll,skills,charge,incoming,init,active,change,resolve,enemies,max,strike}
 })()

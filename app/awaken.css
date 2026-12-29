@@ -15,3 +15,23 @@
 #awake .purse{z-index:3;filter:drop-shadow(0 3px 2px #0005)}.purse b{position:absolute;left:50%;top:-22px;translate:-50% 0;font:700 25px/1 Zen;color:#fff3a8;white-space:nowrap;paint-order:stroke fill;-webkit-text-stroke:5px #5a3218}
 .awakeMoon{position:fixed;z-index:1001;right:9%;top:10%;width:52px;height:52px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 38% 36%,#fffdf0,#ffeaa0 62%,#f3c65f);box-shadow:0 0 22px 7px #ffe9a077,0 0 70px 24px #ffd97733;animation:awakeMoon var(--stay) both}
 @keyframes awakeMoon{from{translate:0 90px;opacity:0}30%{translate:0 0;opacity:1}88%{translate:0 0;opacity:1}to{translate:0 0;opacity:0;scale:1.3}}
+/* 残り29種 */
+#awake .perk{filter:drop-shadow(0 0 7px #ffe27a) drop-shadow(0 2px 1px #0003)}
+#awake .alms{z-index:5}.alms b{position:absolute;left:50%;top:50%;translate:-50% -50%;font:700 25px/1 Zen;color:#fff3a8;white-space:nowrap;paint-order:stroke fill;-webkit-text-stroke:5px #5a3218}
+.pk-chest img{position:absolute;inset:0}.pk-chest img+img,.pk-chest.open img{opacity:0}.pk-chest.open img+img{opacity:1}
+.pk-tear{border-radius:70% 0 70% 70%;rotate:-45deg;background:#8fd3f7;border:1.5px solid #4b9fd8}
+.pk-ember{filter:drop-shadow(0 0 9px #ffb03c)}
+.pk-hare,.pk-fish{filter:drop-shadow(0 0 6px #fff9)}
+.sunrise{border-radius:50%;background:repeating-conic-gradient(#ffd44799 0 14deg,transparent 14deg 30deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 70%)}
+.stillness{background:radial-gradient(circle,#e8f8ff33,#8fc8efaa);box-shadow:inset 0 0 40px #fff}
+.pk-dusk{background:linear-gradient(90deg,#6a4fb8aa,#a98be055 60%,transparent)}
+.pk-warm{border-radius:16px;box-shadow:0 0 18px 6px #ffa64aaa,inset 0 0 18px #ffb35a88}
+.ring2{box-sizing:border-box;border:3px solid;border-radius:50%;animation:awakeRipple .85s ease-out both}.ring2.healx{border-color:#ff9fb8;border-width:3px}.ring2.seax{border-color:#5fb0e8;border-width:3px}
+/* LoRAで描いた一枚絵 */
+#awake img{display:block;width:100%;height:100%;object-fit:contain}
+/* シールが３枚のとき */
+#scene .got:has(>div:nth-child(3)){gap:8px}.stacked #scene .got:has(>div:nth-child(3)){gap:0;top:6px}.stacked #scene .got:has(>div:nth-child(3))>div{width:78px}
+.pk-moon{border-radius:50%;box-shadow:0 0 26px 9px #ffe9a0aa}
+.pk-half.l img{clip-path:polygon(0 0,50% 0,42% 22%,57% 45%,44% 70%,52% 100%,0 100%)}.pk-half.r img{clip-path:polygon(50% 0,100% 0,100% 100%,52% 100%,44% 70%,57% 45%,42% 22%)}
+.pk-lamp{filter:drop-shadow(0 0 10px #ffa64a)}.pk-poi,.pk-hoard{filter:drop-shadow(0 0 6px #fff9)}
+.pk-veil{background:linear-gradient(#2b2f78aa,#5d4aa066 60%,transparent)}

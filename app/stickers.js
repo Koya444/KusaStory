@@ -55,9 +55,9 @@ const stickers=(()=>{
   while(up<3&&row[up]>=4){row[up]-=3;row[++up]++}
   return {town,i,finish,isNew,up:up>finish?up:null}
  }
- function open(s,draw){
+ function open(s,draw,n=2){
   const town=page(s),o=odds(s),got=[]
-  for(let k=0;k<2;k++){
+  for(let k=0;k<n;k++){
    let r=draw(10000),f=0
    while(r>=o[f])r-=o[f++]
    got.push(add(s,town,draw(size),f))
