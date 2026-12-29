@@ -29,7 +29,7 @@ s=fresh(179);a.equal(c.migrateUpper(s),38700);a.equal(s.at,50);a.equal(s.atTotal
 a.equal(c.migrateUpper(s),0);a.equal(s.grass,38700)
 s=fresh(179);s.upper=false;a.equal(c.migrateUpper(s),0);a.equal(s.at,179)
 for(const left of [10,48,50,86]){
- const state={...fresh(left),upper:false,run:2,fight:{king:true,status:'won'}}
+ const state={...fresh(left),upper:false,lamps:2,run:2,fight:{king:true,status:'won'}}
  c.complete(state,{run:2,at:true,value:0},noDraw)
  a.equal(state.at,Math.min(50,left+5))
  a.equal(state.grass,Math.max(0,left+5-50)*300)
@@ -37,7 +37,7 @@ for(const left of [10,48,50,86]){
  a.equal(state.rush,3)
 }
 s=fresh(32);a(m.play(s,n=>n===85?0:n-1))
-const p=s.pending;a.equal(p.value,1000)
+const p=s.pending;a.equal(p.value,800)
 a(m.finish(s));c.complete(s,p,noDraw)
-a.equal(s.grass,1000+300*p.boosts.seven[0]);a.equal(s.at,31)
+a.equal(s.grass,800+300*p.boosts.seven[0]);a.equal(s.at,31)
 console.log('upper rush, conversion, cap, save and entry OK')

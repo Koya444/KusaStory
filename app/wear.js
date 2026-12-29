@@ -29,7 +29,7 @@ const wearArt=(()=>{
  const picture=(id,h)=>'<image href="gear/'+id+'.png" '+(h===50?'x="6" y="-20" width="88" height="74"':'x="0" y="0" width="100" height="100"')+' preserveAspectRatio="xMidY'+(h===50?'Max':'Mid')+'"/>'
  function svg(id,lv=1){
  const h=gear.items.find(it=>it.id===id).slot===0?50:100
- return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 108 '+(h+8)+'" width="100%" height="100%" overflow="visible"><g fill="none" stroke="#43281c" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+(h===50?4:6)+'">'+(outlines[id]||picture(id,h))+'</g>'+(lv>=2?'<path transform="translate(79 '+(h===50?27:25)+')" stroke="#58341e" stroke-width="3" fill="'+['','','#72e6ac','#7ce1ff','#dba6ff','#fff37b'][lv]+'" d="M0 -13L5 -4L14 0L5 4L0 13L-5 4L-14 0L-5 -4Z"/>':'')+'</svg>'
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 108 '+(h+8)+'" width="100%" height="100%" overflow="visible"'+(lv>=5?' style="filter:drop-shadow(0 0 .8px #ffb300) drop-shadow(0 0 1.200px #ffd23f) drop-shadow(0 0 3px #ffe98a)"':'')+'><g fill="none" stroke="#43281c" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+(h===50?4:6)+'">'+(outlines[id]||picture(id,h))+'</g>'+(lv>=2?'<path transform="translate(79 '+(h===50?27:25)+')" stroke="#58341e" stroke-width="3" fill="'+['','','#72e6ac','#7ce1ff','#dba6ff','#fff37b'][lv]+'" d="M0 -13L5 -4L14 0L5 4L0 13L-5 4L-14 0L-5 -4Z"/>':'')+'</svg>'
  }
  // Reference points are measured against 120px transparent frames.
  const heads=[
@@ -43,9 +43,14 @@ const wearArt=(()=>{
  const color=gear.gems[id].color
  return '<svg viewBox="0 0 48 48" width="100%" height="100%"><path d="M24 2 41 15 39 32 24 46 9 32 7 15Z" fill="'+color+'" stroke="#4b3226" stroke-width="3"/><path d="M9 15 24 4 39 15 31 16 23 11 16 18Z" fill="white" opacity=".65"/><path d="M9 16 16 19 21 36 37 17 38 31 24 44 11 31Z" fill="#421547" opacity=".33"/><path d="m20 13 2 6 6 2-6 2-2 7-2-7-6-2 6-2Z" fill="white"/></svg>'
  }
+ // 花かんむりをかぶっている間は、帽子のかわりに出す（帽子の力はそのまま）。店の試着では出さない
+ let ring=null
+ if(typeof mate!=='undefined'&&!document.getElementById('doll'))mate.listen(s=>{if(s.wreath!==undefined&&s.odd?.type!=='wreath')ring=s.wreath})
+ const crown=n=>{ring=n}
  function outfit(h,p,set,levels,stone){
  const [x,y,a=-6]=heads[h][p]
  return set.map((id,i)=>{
+ if(i===0&&ring!=null){const w=h===2?62:70;return '<span style="position:absolute;left:'+x/1.2+'%;top:'+(y+3)/1.2+'%;width:'+w/1.2+'%;height:'+w*.54/1.2+'%;transform:translate(-50%,-50%) rotate('+(a===-6?0:a)+'deg);pointer-events:none">'+flowerArt.wreath(ring)+'</span>'}
  if(!id)return ''
  const sleep=p===8
  const bag=id==='bag',own=h===2&&(i===1?hands[p]:i===2&&chests[p])
@@ -53,5 +58,5 @@ const wearArt=(()=>{
  return '<span style="position:absolute;left:'+cx/1.2+'%;top:'+cy/1.2+'%;width:'+w/1.2+'%;height:'+(i===0?w*.54:w)/1.2+'%;transform:translate(-50%,-50%) rotate('+rot+'deg);pointer-events:none">'+svg(id,levels[id])+'</span>'
  }).join('')+(stone?'<span style="position:absolute;left:4%;top:40%;width:19%;height:19%;filter:drop-shadow(0 0 3px '+stone.color+');pointer-events:none">'+jewel(stone.id)+'</span>':'')
  }
- return {svg,outfit,jewel}
+ return {svg,outfit,jewel,crown}
 })()

@@ -14,11 +14,11 @@ function paint(ids,elapsed=2000,mode,pending,quiet=false){
   y=reelRules.position(elapsed)+Math.max(0,900-elapsed)/130
  }
  if(mode==='freeze'){
-  const ice=reelRules.ice
+  const ice=reelRules.iceOf(pending)
   const t=Math.min(1,Math.max(0,(elapsed-ice.reverse)/(ice.stops[i]-ice.reverse)))
   y=elapsed<ice.out?9+i-elapsed/120:-(9-i)*(1-t)**1.65
  }
- if(pending?.hand&&mode!=='aim')y=mode==='freeze'&&elapsed<reelRules.ice.reverse?y:mode==='freeze'?-(9-i)+(elapsed-reelRules.ice.reverse)/157:-elapsed/(102+i*8)
+ if(pending?.hand&&mode!=='aim')y=mode==='freeze'&&elapsed<reelRules.iceOf(pending).reverse?y:mode==='freeze'?-(9-i)+(elapsed-reelRules.iceOf(pending).reverse)/157:-elapsed/(102+i*8)
  if(pending?.hand&&mode==='aim'&&i!==2)y=-elapsed/(102+i*8)
  if(pending?.held&(1<<i)){y=0;face=ids[i];size=5}
  y=(y%size+size)%size

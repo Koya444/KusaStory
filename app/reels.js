@@ -3,7 +3,11 @@ const reelRules=(()=>{
  const open=1050,step=300,end=open+12*step,freeze=8600
  // out：消灯　beats：暗闇の鼓動　title：爆発　stops：最後の１つだけ、長くじらす
  const ice={out:480,beats:[1250,2050],title:3000,reverse:4750,unlock:5200,stops:[5700,6500,7800]}
- const curtain=2200,returnHold=4900,skill=1720,skillHit=1830
+ // ロングフリーズ。２つめの鼓動までは同じ。光がはじけず、種になって落ちる
+ // walk：３匹が集まる　grow：芽がのびる　still：もう一度まっ暗
+ const long={...ice,seed:2740,walk:[4100,4950,5800],grow:[6900,7900,8900,9900],still:11100,title:12400,reverse:14150,unlock:14600,stops:[15100,16400,18200]}
+ const iceOf=p=>p?.long?long:ice
+ const curtain=2200,trial=3,skill=1720,skillHit=1830
  // AT確定から黄金草原まで。land：確定音の着地、lead：二次演出の始まり、burst：噴き上がり、end：終わり
  const sure={
   land:n=>190*(n-1)+130,
@@ -15,11 +19,21 @@ const reelRules=(()=>{
   end:n=>n===5?5700:4000
  }
  // 確定音の回数。虹の直撃とフリーズだけ５連
- const calls=(s,grade)=>s.event==='open'&&grade===4||s.event==='win'&&s.result==='freeze'?5:3
+ // 続いたあとの間。灯ろうが増えるほど長い。risen：３つともって天穹草原へ
+ const verdict={fire:330,third:890,rise:2500}
+ const hold=s=>s.risen?6300+(s.rush?900:0):(s.upper?3100:s.lamps===2?3500:2800)+(s.rush?1100:0)
+ // 黄金獣の火：決着の一撃を見せてから、火が飛ぶ
+ const gift=f=>(f?.special?2600:1000),toss=560
+ // 答えを待つ間。あと１つのときだけ、少し長い
+ const breath=s=>s.lamps===2&&!s.upper&&s.back?1900:1200
+ const calls=(s,grade)=>s.event==='open'&&grade===4||s.event==='win'&&s.result==='freeze'||s.risen?5:3
  const ceremony=(n,f)=>sure.lead(n,f)+sure.end(n)
+ // 装備がリールを書きかえる回転。いちど止まったあとに飛んで、左から順に変わる
+ const shot={go:1330,hits:[1800,1930,2060],end:2750,miss:2350}
  function duration(p){
+  if(p.turn)return p.turn.hit?shot.end:shot.miss
   if(p.replaying)return revealEnd
-  if(p.mode==='freeze')return freeze
+  if(p.mode==='freeze')return p.long?long.stops[2]+800:freeze
   if(p.mode==='aim')return end
   return 1080+delay(p)
  }
@@ -35,7 +49,7 @@ const reelRules=(()=>{
    p.replaying?1620:0,p.mode==='freeze'?4100:0,
    battle?1250:0,battle&&s.fight.status!=='active'?2450:0,
    special?3320:0,s.notice?2300:0,s.added?2940+850*((s.chain?.length||1)-1):0,
-   s.notice==='return'?returnHold:0)
+   s.notice==='return'?hold(s):0,s.notice==='lamp'?gift(s.fight)+toss+hold(s):0)
  }
  // The same strip position drives the canvas and the stop decision.
  const position=t=>1-(t-open)/step
@@ -51,18 +65,19 @@ const reelRules=(()=>{
    if(p.replaying){delete p.replaying;p.held=0}
   }
  }
- function shown(p,t){return p.decoy&&(!p.replaying||t<landAt)?p.decoy:p.faces}
+ function shown(p,t){if(p.turn?.hit)return p.faces.map((v,i)=>t<shot.hits[i]?p.turn.from[i]:v)
+  return p.decoy&&(!p.replaying||t<landAt)?p.decoy:p.faces}
  function delay(p){return p.mode?0:(p.from?rise:0)+(p.cue?490:0)}
  function mask(p,t){
   if(p.replaying)return t<rewind||t>=landAt?7:3
   t-=delay(p)
   if(p.hand)return p.held||0
-  const stops=p.mode==='freeze'?ice.stops:[680,850,p.mode==='aim'?end:1030]
+  const stops=p.mode==='freeze'?iceOf(p).stops:[680,850,p.mode==='aim'?end:1030]
   return stops.reduce((m,ms,i)=>t>=ms?m|(1<<i):m,p.held||0)
  }
  function canStop(p,t,i){
   if(!p?.hand||p.replaying||!Number.isInteger(i)||i<0||i>2||(p.held&(1<<i)))return false
-  if(t<(p.mode==='freeze'?ice.unlock:p.cue&&!p.mode?1280+(p.from?rise:0):320))return false
+  if(t<(p.mode==='freeze'?iceOf(p).unlock:p.cue&&!p.mode?1280+(p.from?rise:0):320))return false
   return p.mode!=='aim'||i!==2||(t>=open&&(p.held&3)===3)
  }
  function press(p,t,i){
@@ -80,6 +95,6 @@ const reelRules=(()=>{
   p.mode=delta===0?'perfect':'miss'
   return true
  }
- return {windfall,sure,calls,ceremony,ice,curtain,returnHold,skill,skillHit,duration,after,restore,rise,rewind,landAt,revealEnd,shown,delay,mask,canStop,press,open,step,end,freeze,position,index,land}
+ return {iceOf,long,shot,windfall,sure,calls,ceremony,ice,curtain,trial,verdict,hold,gift,toss,breath,skill,skillHit,duration,after,restore,rise,rewind,landAt,revealEnd,shown,delay,mask,canStop,press,open,step,end,freeze,position,index,land}
 })()
 if(typeof module!=='undefined')module.exports=reelRules

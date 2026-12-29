@@ -65,7 +65,7 @@ const bgm=(()=>{
   if(s.back)return scope==='rush'?[null,0]:['at',.5]
   return scope==='all'&&!s.brew?['normal',.8]:[null,0]
  }
- const thawed=s=>Date.now()-(s.started||Date.now())>=reelRules.ice.title
+ const thawed=s=>Date.now()-(s.started||Date.now())>=reelRules.iceOf(s.pending).title
  let iceTimer,quick=false,grade=0,drop=false
  function apply(){
   const [name,part]=wanted||[null,0]
@@ -84,7 +84,7 @@ const bgm=(()=>{
  }
  mate.listen(s=>{
   // AT確定のときは確定音だけを聞かせ、曲は二次演出の噴き上がりから入る
-  const certain=s.notice==='at'&&(s.event==='win'||s.event==='open')||s.notice==='return'&&s.event==='reveal',n=reelRules.calls(s,grade)
+  const certain=s.notice==='at'&&(s.event==='win'||s.event==='open')||s.risen&&s.event==='reveal',n=reelRules.calls(s,grade)
   grade=s.brew?.grade||0
   const battle=s.event==='win'&&s.lastBattleSpin===s.spins?s.fight:null
   level=s.quiet?0:(levels[s.bgm??'small']??levels.small)
@@ -94,16 +94,18 @@ const bgm=(()=>{
    if(s.at&&s.event==='spin')load('gold') // 確定音と重ならないよう、ATの回転が始まってから
   }
   if(s.notice==='rush'&&s.event==='win'&&now!=='gold')drop=true
+  // 灯ろうに火がついた瞬間、曲が頭から戻ってくる
+  if(s.notice==='return'&&s.event==='reveal')drop=true
   clearTimeout(iceTimer)
   if(level&&s.active&&s.pending?.mode==='freeze'){
    load('gold')
-   if(!thawed(s))iceTimer=setTimeout(()=>{drop=true;wanted=choose(s);apply()},reelRules.ice.title-(Date.now()-(s.started||Date.now())))
+   if(!thawed(s))iceTimer=setTimeout(()=>{drop=true;wanted=choose(s);apply()},reelRules.iceOf(s.pending).title-(Date.now()-(s.started||Date.now())))
   }
   if(['spin','win','revive','control','brake','rustle','uncover','reveal','open'].includes(s.event)){
    awake=!certain
    clearTimeout(sleepTimer)
    // ストックが切れて次の回転が来なければ、消える
-   if(certain)sleepTimer=setTimeout(()=>{awake=drop=true;wanted=choose(s);apply()},reelRules.sure.lead(n,battle)+reelRules.sure.burst(n))
+   if(certain)sleepTimer=setTimeout(()=>{awake=drop=true;wanted=choose(s);apply()},s.risen?reelRules.verdict.rise:reelRules.sure.lead(n,battle)+reelRules.sure.burst(n))
    else if(!s.pending)sleepTimer=setTimeout(()=>{awake=false;wanted=null;quick=false;apply()},6500)
   }else if(s.event==='scene'&&s.scene?.type!=='burnEnd'){awake=false;clearTimeout(sleepTimer)}
   quick=s.quiet||certain||!s.active||!s.shown||s.pending?.mode==='freeze'||s.event==='scene'||!!s.hush

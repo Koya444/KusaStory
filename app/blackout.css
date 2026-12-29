@@ -7,3 +7,23 @@
 #blackout.round{border-radius:18px;overflow:hidden}
 #blackout .point{width:5px;height:5px;position:absolute;border-radius:50%;background:white;box-shadow:0 0 12px 4px #c2fbff,0 0 40px 10px #409bff}
 
+/* ロングフリーズの暗闇 */
+#blackout .longNight{position:absolute;left:50%;top:50%;width:240px;height:170px;margin:-85px -120px;background:none;box-shadow:none;transition:opacity .5s}
+.longNight em{position:absolute;left:10px;right:10px;bottom:0;height:46px;border-radius:50%;background:radial-gradient(ellipse at 57% 40%,#7fe08a55,#2f6b5522 50%,transparent 70%);opacity:0;transition:opacity 1.2s,scale 1.2s;scale:.5}
+.longNight b{position:absolute;left:131px;bottom:17px;width:9px;height:11px;border-radius:50% 50% 55% 55%;background:#fff8c8;box-shadow:0 0 12px 5px #ffe98f,0 0 34px 11px #7fe0a055;transition:opacity .5s}
+.longNight svg{position:absolute;left:76px;bottom:10px;width:120px;height:150px;overflow:visible;fill:none;filter:drop-shadow(0 0 7px #c8ffb088)}
+.longNight img{position:absolute;bottom:8px;width:68px;height:68px;opacity:0;translate:-22px 0;filter:brightness(0) drop-shadow(0 0 2px #9fe8c0);transition:opacity .5s,translate .7s cubic-bezier(.2,.8,.3,1),filter 1.4s .3s}
+.longNight .n0{left:-8px}.longNight .n1{left:42px;bottom:2px}.longNight .n2{left:174px;translate:22px 0}
+.longNight img.here{opacity:1;translate:0 0;filter:brightness(.62) saturate(.8) drop-shadow(0 0 3px #9fe8c0)}
+.longNight[data-step] img.here{filter:brightness(.78) drop-shadow(0 0 3px #c8ffb0)}.longNight[data-step="4"] img.here{filter:brightness(1) drop-shadow(0 0 4px #ffd3e6)}
+.longNight[data-step] em{opacity:1;scale:1}.longNight[data-step] b{opacity:0}
+.longNight:not([data-step]) .stem{opacity:0}
+.longNight .stem{stroke:#8fd46a;stroke-width:5;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .8s cubic-bezier(.2,.9,.3,1)}
+.longNight[data-step="1"] .stem{stroke-dashoffset:.72}.longNight[data-step="2"] .stem{stroke-dashoffset:.42}.longNight[data-step="3"] .stem{stroke-dashoffset:.1}.longNight[data-step="4"] .stem{stroke-dashoffset:0}
+.longNight :is(.l1,.l2,.l3,.bud,.bloom){scale:0;transition:scale .5s cubic-bezier(.3,1.7,.5,1)}
+.longNight .l1{transform-origin:0 -14px}.longNight .l2{transform-origin:0 -34px}.longNight .l3{transform-origin:0 -54px}.longNight .bud{transform-origin:0 -76px}
+.longNight[data-step] .l1,.longNight:is([data-step="2"],[data-step="3"],[data-step="4"]) .l2,.longNight:is([data-step="3"],[data-step="4"]) .l3,.longNight[data-step="4"] .bud{scale:1}
+.longNight[data-step="4"] .bud{animation:nightBeat .62s infinite alternate ease-in-out .5s}@keyframes nightBeat{to{scale:1.13}}
+.longNight .bloom{translate:0 -92px}
+#blackout .longNight.still{opacity:.05;transition:opacity .28s}
+#blackout .longNight.open{opacity:1;transition:opacity .12s}.longNight.open .bud{scale:0!important;animation:none}.longNight.open .bloom{scale:9;transition:scale .44s cubic-bezier(.7,0,1,.6)}.longNight.open .bloom>g{animation:nightTurn .5s linear}@keyframes nightTurn{to{rotate:80deg}}

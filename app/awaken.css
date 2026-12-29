@@ -1,0 +1,17 @@
+/* 目ざめた装備の出番 */
+#awake{position:absolute;inset:0;z-index:43;overflow:hidden;border-radius:20px;pointer-events:none}
+#awake>div{position:absolute}
+.spark{border-radius:60% 0 60% 40%}
+.shotArrow{filter:drop-shadow(0 0 6px #fff7b8)}
+.dew{filter:drop-shadow(0 0 7px #bfeaff)}
+.ripple{border:4px solid #8fd8ff;border-radius:50%;animation:awakeRipple .85s ease-out both}.ripple.gold{border-color:#ffd447}.ripple.thin{border-width:2px;animation-duration:.5s}
+@keyframes awakeRipple{to{scale:7;opacity:0}}
+.bridge{background:radial-gradient(ellipse 58% 104% at 50% 112%,transparent 66%,#8b63f077 68% 72%,#2fa8f577 73% 77%,#38d69477 78% 82%,#ffe03d77 83% 87%,#ff9a3577 88% 92%,#ff547977 93% 97%,transparent 99%);filter:drop-shadow(0 0 6px #fff8);animation:awakeBridge 2.1s both}
+@keyframes awakeBridge{from{opacity:0;clip-path:inset(0 100% 0 0)}22%{opacity:1;clip-path:inset(0)}76%{opacity:1}to{opacity:0}}
+.mow,.bigBell,.bigBow,.kingHit{filter:drop-shadow(0 0 7px #ffe27a)}
+.slash{filter:drop-shadow(0 0 9px #ffd447) drop-shadow(0 0 3px #fff)}
+.fallStar{filter:drop-shadow(0 0 5px #fff3a8)}
+.iceBlock{filter:drop-shadow(0 0 6px #d6f4ff)}
+#awake .purse{z-index:3;filter:drop-shadow(0 3px 2px #0005)}.purse b{position:absolute;left:50%;top:-22px;translate:-50% 0;font:700 25px/1 Zen;color:#fff3a8;white-space:nowrap;paint-order:stroke fill;-webkit-text-stroke:5px #5a3218}
+.awakeMoon{position:fixed;z-index:1001;right:9%;top:10%;width:52px;height:52px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 38% 36%,#fffdf0,#ffeaa0 62%,#f3c65f);box-shadow:0 0 22px 7px #ffe9a077,0 0 70px 24px #ffd97733;animation:awakeMoon var(--stay) both}
+@keyframes awakeMoon{from{translate:0 90px;opacity:0}30%{translate:0 0;opacity:1}88%{translate:0 0;opacity:1}to{translate:0 0;opacity:0;scale:1.3}}

@@ -13,10 +13,25 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #shutter{position:absolute;left:200px;top:589px;z-index:1;width:50px;height:50px;padding:7px;border-radius:50%;background:#fffaf0;border:3px solid #43281c;box-shadow:0 3px #43281c;transition:.1s}
 #shutter:hover{background:#ffe3ec}#shutter:active{translate:0 3px;box-shadow:none}#shutter svg{display:block}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
-#done{position:absolute;left:50%;top:556px;translate:-50% 0;padding:5px 16px;border-radius:16px;background:#43281ce8;color:#fff7dc;white-space:nowrap}
-#shelf{position:absolute;left:15px;top:412px;width:420px;display:grid;grid-template-columns:repeat(10,1fr);gap:6px 2px;padding:9px 6px 7px;border-radius:14px;background:#fffdf9;box-shadow:0 0 0 2px #f7cbd6}
-#shelf button{position:relative;height:74px;padding:3px 2px 14px;border-radius:9px;transition:.12s}#shelf button:hover{background:#ffeaf0}#shelf [aria-pressed=true]{background:#ffdbe6}
+#done{position:absolute;left:50%;top:404px;z-index:3;translate:-50% 0;padding:5px 16px;border-radius:16px;background:#43281ce8;color:#fff7dc;white-space:nowrap}
+/* とった写真。カメラの上から、ジーッと出てくる。見せおわると、カメラのとなりに残る */
+#slot{position:absolute;z-index:2;left:125px;top:412px;width:200px;height:186px;overflow:hidden;pointer-events:none}
+#slot.kept{overflow:visible}
+#print{position:absolute;left:12px;top:6px;width:176px;height:161px;pointer-events:auto;border-radius:3px;box-shadow:0 0 0 1px #e8cfc8,0 4px 10px #7a3b4a59;transform-origin:0 0}#print[hidden]{display:none}#print img{display:block;width:100%;height:100%;border-radius:3px;pointer-events:none}
+#slot.kept #print{transform:translate(118px,174px) scale(.25) rotate(5deg)}
+#slot.kept #print:hover{transform:translate(114px,164px) scale(.3) rotate(0deg);transition:transform .15s}
+#shelf{position:absolute;left:15px;top:412px;width:420px;display:grid;grid-template-columns:repeat(10,1fr);gap:3px 2px;padding:7px 6px 6px;border-radius:14px;background:#fffdf9;box-shadow:0 0 0 2px #f7cbd6}
+#shelf button{position:relative;height:55px;padding:2px 2px 14px;border-radius:9px;transition:.12s}#shelf button:hover{background:#ffeaf0}#shelf [aria-pressed=true]{background:#ffdbe6}
 #shelf small{position:absolute;left:0;right:0;bottom:0;font-size:11px;line-height:14px;color:#a8697a}
-#shelf .none svg{filter:brightness(0);opacity:.13}
+/* 当たりの花の段 */
+#shelf .star{background:linear-gradient(#fff6d6,#ffeef5)}
+#shelf .none>svg{filter:brightness(0);opacity:.13}
 #shelf .new:after{content:'';position:absolute;right:3px;top:3px;width:9px;height:9px;border-radius:50%;background:#ff6f98;border:2px solid #fff}
-footer{position:absolute;left:24px;right:24px;top:602px;display:flex;justify-content:space-between;align-items:center;font-size:15px}#found{font-size:13px;color:#a8697a}
+#shelf i{position:absolute;left:50%;bottom:-1px;width:18px;height:18px;margin-left:-9px}
+#tag{position:absolute;left:50%;top:396px;z-index:1;translate:-50% 0;display:flex;gap:9px;align-items:center;height:32px;padding:0 15px;border-radius:16px;background:#fffdf9;box-shadow:0 0 0 2px #f39ab4,0 3px 8px #7a3b4a33;font-size:15px;white-space:nowrap;pointer-events:none}#tag[hidden]{display:none}#tag small{color:#a8697a;font-size:12px}#tag span{width:26px;height:26px}
+/* 花かんむり。カメラの左右に３つずつ */
+#wreaths button{position:absolute;top:606px;width:52px;height:38px;padding:5px 8px 7px;border-radius:11px;transition:.12s}#wreaths button:hover:enabled{background:#fff;scale:1.08}
+#wreaths button:nth-child(1){left:14px}#wreaths button:nth-child(2){left:71px}#wreaths button:nth-child(3){left:128px}#wreaths button:nth-child(4){left:290px}#wreaths button:nth-child(5){left:340px}#wreaths button:nth-child(6){left:388px}
+#wreaths .on{background:#fff;box-shadow:0 0 0 2px #f39ab4}#wreaths .none{cursor:default}#wreaths .none>svg{filter:brightness(0);opacity:.13}
+#wreaths em{position:absolute;left:0;right:0;bottom:1px;display:flex;justify-content:center;gap:2px}#wreaths em i{width:5px;height:5px;border-radius:50%;background:#e9c8cf}#wreaths em .lit{background:#ff6f98}
+#wreaths button:nth-child(6) em{gap:1px}#wreaths button:nth-child(6) em i{width:4px;height:4px}

@@ -39,12 +39,12 @@ function roll(){
    $('stopReel').setAttribute('aria-label','この絵柄で右を止める')
   }
   $('stopReel').style.setProperty('--time',Math.max(0,(reelRules.end-t)/(reelRules.end-reelRules.open)*100)+'%')
- }else if(p.mode==='freeze'&&t>=reelRules.ice.out){
+ }else if(p.mode==='freeze'&&t>=reelRules.iceOf(p).out){
   if(!freezeShown&&!state.quiet){
    freezeShown=true
    $('box').classList.add('ice')
   }
-  if(!state.quiet&&t>=reelRules.ice.reverse){
+  if(!state.quiet&&t>=reelRules.iceOf(p).reverse){
    const all=reelRules.mask(p,t)===7
    $('box').classList.toggle('back',!all);$('box').classList.toggle('hit',all)
   }

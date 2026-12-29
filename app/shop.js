@@ -63,7 +63,7 @@ function bins(){
   row.className='bin s'+slot
   for(const it of gear.items.filter(i=>i.slot===slot)){
    const lv=s.levels[it.id]||0
-   button(row,(lv?'':'none')+(set[slot]===it.id?' worn':''),'<span>'+wearArt.svg(it.id,lv)+'</span>'+(lv?'<em>'+'★'.repeat(lv)+'</em>':''),same(pick,{t:'item',id:it.id}),()=>choose({t:'item',id:it.id}),lv?it.name:'まだ見ぬ品')
+   button(row,(lv?'':'none')+(set[slot]===it.id?' worn':'')+(s.medals?.[it.id]?' medal':''),'<span>'+wearArt.svg(it.id,lv)+'</span>'+(lv?'<em>'+'★'.repeat(lv)+'</em>':''),same(pick,{t:'item',id:it.id}),()=>choose({t:'item',id:it.id}),lv?it.name:'まだ見ぬ品')
   }
   return row
  }))
@@ -78,7 +78,7 @@ function wares(){
   s.market.ids[slot].map(item).forEach((it,i)=>{
    const lv=s.levels[it.id]||0,worn=set[slot]===it.id,deal=gear.offer(s,it)
    const tag=worn?'<div class="tag worn">着用中</div>':lv?'<div class="tag own">'+'★'.repeat(lv)+'</div>':'<div class="tag'+(deal.hot?' hot':'')+(s.grass<deal.price?' poor':'')+'">'+(deal.hot?'<s>'+it.price+'</s>':'')+deal.price+'</div>'
-   const b=button(row,'ware s'+slot+(worn?' out':'')+(deal.hot&&!lv?' deal':''),'<span>'+wearArt.svg(it.id,lv||deal.lv)+'</span>'+tag,same(pick,{t:'item',id:it.id}),()=>choose({t:'item',id:it.id}),it.name)
+   const b=button(row,'ware s'+slot+(s.medals?.[it.id]?' medal':'')+(worn?' out':'')+(deal.hot&&!lv?' deal':''),'<span>'+wearArt.svg(it.id,lv||deal.lv)+'</span>'+tag,same(pick,{t:'item',id:it.id}),()=>choose({t:'item',id:it.id}),it.name)
    b.style.setProperty('--r',[-3,2,-1.5][(i+slot)%3]+'deg')
   })
   return row
@@ -105,10 +105,30 @@ function shown(rows){
 }
 function card(big,cls,name,effect,stats,level,max){
  $('big').className=cls;$('big').innerHTML=big
+ $('skill').replaceChildren();$('skill').className=''
  $('name').textContent=name;$('effect').innerHTML=effect;$('stats').innerHTML=stats
  $('nuts').innerHTML=Array.from({length:max},(_,i)=>'<svg class="'+(i<level?'':'no')+'" viewBox="0 0 20 28" stroke="#43281c" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">'+nut+'</svg>').join('')
 }
 const short=price=>s.grass<price
+// 覚醒の札。鍛える前は影、★５で金になる。虹の２つは、相方の絵も並べる
+function skillRow(it,lv){
+ const v=gear.skills[it.id],el=$('skill')
+ if(!v)return
+ const mate={rainbow:'dewdrop',dewdrop:'rainbow'}[it.id]
+ el.className=lv>=5?'on':''
+ el.title=v[0]
+ el.innerHTML='<i>'+skillArt.icon[it.id]+'</i><b>'+v[1]+'</b>'+(mate?'<u class="'+(gear.resonant(s)?'lit':'')+'" title="'+item(mate).name+'も★５で着けると 777が 2倍"><i>'+wearArt.svg(mate,(s.levels[mate]||0)>=5?5:1)+'</i>×2</u>':'')
+}
+// ★５になった瞬間
+let awakenTimer
+function awaken(id){
+ const it=item(id),v=gear.skills[id],box=$('awaken')
+ clearTimeout(awakenTimer)
+ box.className='s'+it.slot;box.innerHTML='<div class="spokes"></div><div class="ring"></div><div class="thing">'+wearArt.svg(id,5)+'</div>'+Array.from({length:18},(_,i)=>'<span style="--a:'+i*20+'deg;--d:'+(120+i*47%80)+'px;background:'+['#ffd447','#fff3a8','#ff9cc4','#8fd3f7'][i%4]+'"></span>').join('')+(v?'<div class="crest"><i>'+skillArt.icon[id]+'</i><b>'+v[0]+'</b></div>':'')
+ box.hidden=false
+ awakenTimer=setTimeout(()=>{box.hidden=true},3600)
+}
+$('awaken').onclick=()=>{$('awaken').hidden=true}
 function showItem(){
  const it=item(pick.id),lv=s.levels[it.id]||0,deal=gear.offer(s,it)
  if(!lv&&!deal){
@@ -119,6 +139,7 @@ function showItem(){
  const on=s.outfits[s.hero][it.slot]===it.id,price=lv?gear.cost(it,lv):deal.price,next=lv&&lv<5,at=lv||deal.lv
  const now=gear.stats(it.id,at),up=gear.stats(it.id,lv+1),arrow=(a,b)=>a+(next&&b!==a?' <i>→ '+b+'</i>':'')
  card(wearArt.svg(it.id,at),'s'+it.slot,it.name,({'７が揃ったら':'777で','ふだんの回転':'ふだん'}[it.when]||it.when.replace('が出たら','で'))+' ＋'+arrow(it.power*at,it.power*(lv+1))+' くさ','攻撃 '+arrow(now.atk,up.atk)+'　防御 '+arrow(now.def,up.def),lv||(at>1?at:0),5)
+ skillRow(it,lv)
  const base={id:it.id,lv,hero:s.hero},rows=[]
  if(lv)rows.push(['wear',on?'はずす':'着ける','',false,{...base,type:on?'off':'wear'}])
  if(lv===5)rows.push(['best','これ以上は鍛えられない逸品'])
@@ -201,6 +222,7 @@ mate.listen(data=>{
   const spent=old.grass>s.grass||old.dust>s.dust
   if(spent)react('joy',old.dust>s.dust?'ほれ、きらっきらだ。':pick.t==='item'&&old.levels[pick.id]?'うん、いい手ざわりになった。':'まいど！ 大事にしてやってな。')
   if(old.grass>s.grass)pay()
+  if(s.awoken)awaken(s.awoken)
   render();return hop($('doll'),'hop')
  }
  if(s.event==='rejected'){react('sorry',s.err||'ごめんよ、もう一度たのむ。');return render()}

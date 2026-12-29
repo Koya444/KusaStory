@@ -83,17 +83,17 @@ function plot(){
  chart.onpointerleave=()=>el('tip').replaceChildren()
 }
 // Reference rates from settings-sim.cjs (AUTO, Moko, no gear).
-const reference=[[381,31.8,15.3],[337,34.8,17.5],[289,39.6,20.6],[248,43.4,23.5],[199,49.1,28.2],[161,54.6,35.1]]
+const reference=[[377,31.6,66.7],[343,34.0,67.7],[288,39.5,68.2],[252,43.0,69.9],[197,49.7,72.0],[160,54.7,74.2]]
 const marks={'３匹のお昼寝':['#6a7fb0','M4 17Q8 9 14 14Q20 9 24 17M15 3H22L15 9H22'],'湯けむりの夜':['#b5607a','M3 15Q14 23 25 15M9 11Q6 7 9 3M14 11Q11 7 14 3M19 11Q16 7 19 3'],'金のトロフィー':['#b98317','M8 3H20V9Q20 14 14 14Q8 14 8 9ZM14 14V18M9 19H19'],'虹のトロフィー':['#a14fa8','M4 18Q4 4 14 4Q24 4 24 18M9 18Q9 9 14 9Q19 9 19 18'],'＋456くさ':['#4b8a3f','M14 19V9M14 11Q5 11 5 3Q14 3 14 11Q14 4 23 4Q22 12 14 11'],'＋666くさ':['#cc3f35','M14 19V9M14 11Q5 11 5 3Q14 3 14 11Q14 4 23 4Q22 12 14 11']}
 function diary(){
  const d=data,date=String(d.date)
  el('date').textContent=+date.slice(4,6)+'月'+ +date.slice(6)+'日'
  const net=d.points.at(-1)[2]
  el('mood').textContent=!d.games?'これから。':d.upper?'空まで、のびた。':d.starts>=3?'よく、のびる日。':net<0?'土がかわいている。':d.starts?'いい風。':'しずかな草原。'
- const f=[['回した',num(d.games),'回転'],['AT初当たり',d.starts&&d.normal?'1/'+num(Math.round(d.normal/d.starts)):'—',d.starts+'回'],['前の当たりから',num(d.since),'回転'],['ヌシに勝った',percent(d.wins,d.cz),d.wins+'/'+d.cz],['天穹草原',num(d.upper),'回'],['引き戻した',percent(d.returns,d.exits),d.returns+'/'+d.exits]]
+ const f=[['回した',num(d.games),'回転'],['AT初当たり',d.starts&&d.normal?'1/'+num(Math.round(d.normal/d.starts)):'—',d.starts+'回'],['前の当たりから',num(d.since),'回転'],['ヌシに勝った',percent(d.wins,d.cz),d.wins+'/'+d.cz],['天穹草原',num(d.upper),'回'],['つづいた',percent(d.returns,d.exits),d.returns+'/'+d.exits]]
  el('facts').innerHTML=f.map(([a,b,c])=>'<div>'+a+'<b>'+b+'</b><small>'+c+'</small></div>').join('')
  for(const id of ['compare','log'])el(id).setAttribute('aria-pressed',logOpen===(id==='log'))
- const head=logOpen?['順番','回転','当たるまで']:['設定','初当たり','ヌシに勝つ','引き戻し']
+ const head=logOpen?['順番','回転','当たるまで']:['設定','初当たり','ヌシに勝つ','つづく']
  const rows=logOpen?d.recent.slice(0,6).map(([g,gap],i)=>[i?i+'回前':'最新',num(g),num(gap)+'回転']):reference.map(([a,z,b],i)=>[i+1,'1/'+a,Math.round(z)+'%',Math.round(b)+'%'])
  el('head').innerHTML='<tr>'+head.map(v=>'<th>'+v+'</th>').join('')+'</tr>'
  el('rows').innerHTML=rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="3">まだ、ない</td></tr>'

@@ -15,8 +15,9 @@ function quietResult(s){
  }
  if(s.notice==='upper')return '天穹草原 '+(s.entryG===0?'上限50G':'＋'+(s.entryG??5)+'G')+(s.converted?' ＋'+s.converted.toLocaleString()+'くさ':'')
  if(s.converted)return (s.added?'＋'+s.added+'G ':'')+'換算 ＋'+s.converted.toLocaleString()+'くさ'
- if(s.notice==='return')return 'AT復帰 '+s.at+'G'
+ if(s.notice==='return')return (s.risen?'天穹草原 ':'AT継続 ')+s.at+'G'
  if(s.notice==='at')return '黄金草原 '+s.at+'G'
+ if(s.notice==='lamp')return '灯ろう '+s.lamps+'／3　豊穣ラッシュ'
  if(s.notice==='failed')return 'CZ終了'
  if(s.added)return (s.notice==='rush'?'豊穣ラッシュ ':'')+'＋'+s.added+'G'
  if(s.notice==='curtain')return 'END'
@@ -62,7 +63,7 @@ else {
   }
   if(!s.active||s.hush||s.rustle){note('');return}
   if(p?.mode==='freeze'&&!p.landed){
-   const remaining=reelRules.ice.unlock-(Date.now()-s.started)
+   const remaining=reelRules.iceOf(p).unlock-(Date.now()-s.started)
    if(remaining>0)note('フリーズ',remaining)
    else note('')
   }else if(p)note(p.replaying?'再始動':'')

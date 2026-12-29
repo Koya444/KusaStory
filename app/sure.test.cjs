@@ -8,7 +8,8 @@ const run=(event,x,before={})=>{hear({...base,...before,event:'state'});played.l
 a.equal(run('open',{notice:'at',at:12},{brew:{grade:4,step:3}}),'kyuin5','虹の直撃だけ５連')
 a.equal(run('open',{notice:'at',at:12},{brew:{grade:3,step:3}}),'kyuin')
 a.equal(run('win',{notice:'at',at:12,fight,lastBattleSpin:5}),'kyuin')
-a.equal(run('reveal',{notice:'return',at:6}),'kyuin')
+a.equal(run('reveal',{notice:'return',at:6,lamps:1}),'','ふつうの継続では鳴らさない')
+a.equal(run('reveal',{notice:'return',at:6,lamps:3,upper:true,risen:true}),'kyuin5','灯ろうが３つともった瞬間は５連')
 a.equal(run('win',{notice:'at',at:12,result:'freeze',faces:[4,4,4],amount:200}),'kyuin5','フリーズも５連')
 for(const event of ['spin','win','open','reveal','uncover','rustle','hush','tap','gear','switch','scene','revive','quest'])for(const notice of ['','cz','encounter','failed','add','rush','rushEnd','end','curtain','over']){
  for(const more of [{},{faces:[4,4,4],amount:500,result:'freeze',at:9,added:40,chain:[30,10]},{fight:{...fight,status:'lost'},lastBattleSpin:5},{fight:{...fight,id:0},lastBattleSpin:5},{brew:{grade:4,step:4}},{pending:{faces:[4,4,4],cue:4,mode:'freeze'}}])a.equal(run(event,{notice,...more}),'',event+':'+notice)
@@ -19,12 +20,12 @@ a.equal(cry('win',{notice:'rush',at:15,rush:3,added:3,chain:[3]}),1);a.equal(cry
 for(const notice of ['','at','add','rushEnd','end','failed'])a.equal(cry('win',{notice,at:9,added:3,chain:[3],result:'freeze',faces:[4,4,4]}),0,notice)
 for(const event of ['open','reveal','spin','scene'])a.equal(cry(event,{notice:event==='reveal'?'return':'at',at:9}),0,event)
 for(const f of ['scenes.js','onsen.js','ui.js','harvest.js','heat.js','bgm.js','hush.js','grand.js'])a(!src(f).includes('kyuin'),f)
-// 「やったー！！」は、AT突入と引き戻しのときだけ
+// 「やったー！！」は、AT突入と天穹草原に届いたときだけ
 const glad=(event,x,b)=>{run(event,x,b);return played.filter(n=>n==='yatta').length}
-a.equal(glad('open',{notice:'at',at:12},{brew:{grade:4,step:3}}),1);a.equal(glad('win',{notice:'at',at:12,fight,lastBattleSpin:5}),1);a.equal(glad('win',{notice:'at',at:12,result:'freeze',faces:[4,4,4],amount:200}),1);a.equal(glad('reveal',{notice:'return',at:6}),1)
+a.equal(glad('open',{notice:'at',at:12},{brew:{grade:4,step:3}}),1);a.equal(glad('win',{notice:'at',at:12,fight,lastBattleSpin:5}),1);a.equal(glad('win',{notice:'at',at:12,result:'freeze',faces:[4,4,4],amount:200}),1);a.equal(glad('reveal',{notice:'return',at:6,lamps:3,upper:true,risen:true}),1);a.equal(glad('reveal',{notice:'return',at:6,lamps:1}),0);a.equal(cry('reveal',{notice:'return',at:6,lamps:1,rush:3}),1)
 for(const notice of ['','cz','rush','add','rushEnd','end','failed','curtain','over'])for(const event of ['win','open','reveal'])a.equal(glad(event,{notice,at:9,added:3,chain:[3]}),0,event+notice)
 // 次の回転は、二次演出が終わるまで待つ
 for(const special of [false,true]){const f={special,status:'won'};a(reelRules.after({spins:1,lastBattleSpin:1,notice:'at',fight:f},{})>reelRules.ceremony(3,f))}
-a(reelRules.returnHold>reelRules.ceremony(3)-1000);a(reelRules.ceremony(5)>reelRules.ceremony(3)+1500)
+{const h=reelRules.hold;a(h({lamps:1})<h({lamps:2})&&h({lamps:2})<h({lamps:3,risen:true}));a(h({lamps:1,rush:3})>h({lamps:1}))}a(reelRules.ceremony(5)>reelRules.ceremony(3)+1500)
 a(reelRules.after({spins:1,notice:'at'},{mode:'freeze'})>reelRules.ceremony(5))
 console.log('confirm sound is exclusive to AT, ceremony fits OK')

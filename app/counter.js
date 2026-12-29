@@ -60,7 +60,7 @@ function settled(s,p,before){
  if(!c)return
  c.games++
  c.net+=s.grass-before
- if(!p.at&&p.backRoll===undefined){c.normal++;c.since++}
+ if(!p.at&&!p.back){c.normal++;c.since++}
  if(p.run!==undefined&&p.run===s.run&&s.lastBattleSpin===s.spins&&s.fight?.cz&&['won','lost'].includes(s.fight.status)){
   c.cz++
   if(s.fight.status==='won')c.wins++
@@ -77,6 +77,7 @@ function opened(s,before){
  c.net+=s.grass-before
  book(s,'gift')
  event(c,s.notice)
+ if(s.risen){c.upper++;c.cut='sky'}
 }
 function report(s){
  const c=init(s)

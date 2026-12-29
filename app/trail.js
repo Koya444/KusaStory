@@ -48,7 +48,7 @@ const trail=(()=>{
   }else{
    el('reportTitle').textContent=s.back?'残照　残り '+s.back+'G':s.rush?'豊穣ラッシュ　残り '+s.rush+'G':(s.upper?'天穹草原':'黄金草原')+'　残り '+s.at+'G'
    el('numbers').textContent='AT獲得　'+s.atTotal+' くさ'
-   el('moveInfo').textContent=s.back?'777で12G復帰。最終回転は救済抽選あり。':s.upper&&s.at>30?'上乗せは1Gにつき300くさに換算':s.rush?'ATを消費せず毎回上乗せ。計 ＋'+s.rushTotal+'G':s.upper?'配当10倍・残り上限50G':s.challenged?'黄金草原・配当５倍':'黄金獣を倒すと上位ATへ。配当５倍。'
+   el('moveInfo').textContent=s.back?'灯ろうがともれば、つぎのセットへ。777なら継続確定。':s.upper&&s.at>30?'上乗せは1Gにつき300くさに換算':s.rush?'ATを消費せず毎回上乗せ。計 ＋'+s.rushTotal+'G':s.upper?'配当８倍・残り上限50G':s.challenged?'黄金草原・配当４倍':'黄金獣を倒すと灯ろうがともる。配当４倍。'
   }
  }
  // ヌシの表情。残りが少なくなると、種をなくすのをこわがる

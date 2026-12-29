@@ -1,0 +1,97 @@
+/* 灯ろう。つづくたびに１つともり、３つで天穹草原へ */
+.lamp{display:block;overflow:visible;--paper:#d9cdbd;--line:#43281c}
+.lamp path{stroke:var(--line);stroke-width:4;stroke-linejoin:round;stroke-linecap:round;transition:fill .35s}
+.lamp :is(.cord,.tail,.rib){fill:none}.lamp .rib{stroke-width:2;opacity:.32}
+.lamp .tail{stroke:#c9524a}.lamp .cap{fill:#7a4a35;stroke-width:3.4}
+.lamp .paper{fill:var(--paper)}
+.lamp :is(.glow,.fire){stroke:none;opacity:0;transition:opacity .35s}
+.lamp .glow{fill:#ffd45e}.lamp .fire{fill:#fff8cf;transform-origin:30px 56px}
+.lamp.lit{--paper:#ff9440;filter:drop-shadow(0 0 5px #ffc24acc)}
+.lamp.lit .glow{opacity:.9}.lamp.lit .fire{opacity:1;animation:wick 1.7s ease-in-out infinite alternate}
+.sky .lamp.lit,.heavenly .lamp.lit{--paper:#a884ff;filter:drop-shadow(0 0 5px #b9f0ff)}
+:is(.sky,.heavenly) .lamp.lit .glow{fill:#8fe9ff}
+@keyframes wick{to{transform:scale(1.12,.9) skewX(4deg)}}
+#lamps{position:absolute;z-index:9;left:9px;top:-3px;display:flex;gap:3px;pointer-events:none}
+#lamps[hidden],#wick[hidden],#verdict[hidden]{display:none}
+#lamps .lamp{width:21px;height:29px}
+.celestial .skyLabel{left:66%}
+/* ジャッジの３回転 */
+#wick{position:absolute;z-index:8;left:128px;top:-4px;width:78px;height:112px;pointer-events:none;animation:lowered .6s cubic-bezier(.3,1.4,.5,1) both}
+.stacked #wick{left:132px}
+@keyframes lowered{from{translate:0 -120px}}
+#wick .swing{position:absolute;inset:0;transform-origin:50% 0;animation:sway 2.6s ease-in-out infinite alternate}
+@keyframes sway{from{rotate:-4deg}to{rotate:4deg}}
+#wick .lamp{width:100%;height:100%}
+#wick[data-tone="1"][data-step="2"] .glow{opacity:.1}#wick[data-tone="1"][data-step="3"] .glow{opacity:.2}
+#wick[data-tone="2"][data-step="1"] .glow{opacity:.2}#wick[data-tone="2"][data-step="2"] .glow{opacity:.36}#wick[data-tone="2"][data-step="3"] .glow{opacity:.52}
+#wick[data-tone="2"] .swing{animation-duration:1.1s}
+#wick.last{filter:drop-shadow(0 0 9px #ffcf6b88)}
+#wick.odd .swing{animation-play-state:paused}
+#wick.odd .fire{animation:spark1 1.5s .5s ease-in-out both}
+@keyframes spark1{0%,100%{opacity:0;transform:scale(.2)}45%{opacity:.55;transform:scale(.34)}}
+.flies i{position:absolute;left:50%;top:52%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#f6ffb0;box-shadow:0 0 7px 2px #d6ff62;animation:circle1 var(--t) linear infinite,flyIn .7s ease-out both}
+@keyframes circle1{from{transform:rotate(var(--a)) translateX(var(--r)) scale(1)}50%{transform:rotate(calc(var(--a) + 180deg)) translateX(calc(var(--r)*.72)) scale(.6)}to{transform:rotate(calc(var(--a) + 360deg)) translateX(var(--r)) scale(1)}}
+@keyframes flyIn{from{opacity:0;translate:-70px 60px}}
+#wick.gone{animation:none}
+#wick.gone .fire{animation:gutter 1.1s .15s ease-out both}
+#wick.gone .glow{opacity:0!important}
+#wick.gone .flies i{transition:.9s;opacity:0;translate:0 -50px}
+#wick.gone .swing:after{content:'';position:absolute;left:50%;top:26%;width:9px;height:9px;margin-left:-4px;border-radius:50%;background:#e9e4ee;filter:blur(3px);animation:puff1 1.3s 1s ease-out both}
+@keyframes gutter{0%{opacity:0;transform:scale(.2)}35%{opacity:.95;transform:scale(.7)}60%{opacity:.7;transform:scale(.42)}100%{opacity:0;transform:scale(.05)}}
+@keyframes puff1{0%{opacity:0}25%{opacity:.75}100%{opacity:0;translate:7px -46px;scale:3.4}}
+/* あと１つ。まわりが暮れて、灯ろうだけが見える */
+#buddy.waiting.edge #vista{filter:brightness(.62) saturate(1.15);transition:filter .8s}
+body.curtain #buddy.waiting.edge #vista,body.hush #buddy.waiting.edge #vista{filter:grayscale(.9) brightness(.3)}
+body.hush #wick .swing{animation-play-state:paused!important}
+/* 続いた瞬間 */
+#verdict{position:absolute;inset:5px 4px 7px;z-index:38;border-radius:20px;overflow:hidden;pointer-events:none;isolation:isolate;background:#120a18;--mid:#ffb03c;--rim:#c5441d;--deep:#45152c}
+#verdict.k2{--mid:#ffa22e;--rim:#d8214c;--deep:#4b0f4d}
+#verdict.k3{--mid:#ffd85a;--rim:#e5388a;--deep:#3a1a86}
+#verdict.heavenly{--mid:#c5f4ff;--rim:#8d6cf2;--deep:#241a70}
+#verdict>*{position:absolute}
+.dawnlight{inset:0;opacity:0;background:radial-gradient(circle at 26% 44%,#fff8d8,var(--mid) 24%,var(--rim) 58%,var(--deep))}
+.shine{left:26%;top:44%;width:900px;height:900px;margin:-450px;opacity:0;background:repeating-conic-gradient(#fffbd0 0 5deg,transparent 5deg 18deg);mask:radial-gradient(circle,#000 4%,transparent 58%);animation:grandSpin 22s linear infinite}
+#verdict.burst .dawnlight{opacity:1;animation:spread .55s cubic-bezier(.1,.7,.3,1) both}
+#verdict.burst .shine{opacity:.42;transition:opacity .5s}
+@keyframes spread{from{clip-path:circle(3% at 26% 44%);filter:brightness(1.7)}to{clip-path:circle(125% at 26% 44%);filter:none}}
+.trio{left:9px;top:-2px;display:flex;gap:4px}
+.hang{transform-origin:50% 0;animation:sway 2.2s calc(var(--i)*-.7s) ease-in-out infinite alternate}
+.trio .lamp{width:66px;height:93px}
+.hang.pop .lamp{animation:lampPop .6s cubic-bezier(.2,1.2,.4,1)}
+@keyframes lampPop{0%{scale:.86}28%{scale:1.38 1.2}58%{scale:.95 1.06}100%{scale:1}}
+.cheer{left:0;bottom:-9px;width:235px;height:80px;opacity:0}
+.cheer .pal{top:auto;bottom:0;right:auto;rotate:none;width:76px;height:76px}
+.cheer .c0{left:4px}.cheer .c1{left:142px}.cheer .c2{left:70px;width:84px;height:84px}
+#verdict.burst .cheer{opacity:1}
+#verdict.burst .cheer .pal{animation:cheerIn .42s cubic-bezier(.2,1.3,.5,1) both,grandHop .3s .5s ease-out infinite alternate}
+#verdict.burst .cheer .c1{animation-delay:.1s,.64s}#verdict.burst .cheer .c2{animation-delay:.05s,.55s}
+@keyframes cheerIn{from{transform:translateY(90px)}}
+.more{right:4px;top:28px;width:206px;opacity:0}
+.more .gain{position:static;display:block;width:100%;animation:none}
+#verdict.burst .more{opacity:1;animation:grandSlam .5s .42s cubic-bezier(.2,1,.4,1) both}
+.embers{inset:0;opacity:0}#verdict.burst .embers{opacity:1}
+.embers i{position:absolute;bottom:-8px;width:var(--s);height:var(--s);border-radius:50%;background:#fff3a8;box-shadow:0 0 6px 1px #ffb647}
+#verdict.burst .embers i{animation:ember 2s var(--d) ease-out infinite}
+@keyframes ember{0%{opacity:0}15%{opacity:1}100%{opacity:0;transform:translate(var(--x),-190px)}}
+#verdict.risen .trio{left:50%;translate:-50% 0;top:6px;gap:26px}
+#verdict.risen .trio .lamp{width:88px;height:124px}
+#verdict.risen :is(.dawnlight,.shine){--at:50%}
+#verdict.risen .shine{left:50%}
+#verdict.risen .dawnlight{background:radial-gradient(circle at 50% 44%,#fff8d8,var(--mid) 24%,var(--rim) 58%,var(--deep))}
+#verdict.risen :is(.cheer,.more){display:none}
+#verdict.up .trio{transition:.55s ease-in;transform:translateY(-190px) scale(.7)}
+#verdict.up .dawnlight{transition:filter .5s;filter:brightness(2.6)}
+#verdict.up{opacity:0;transition:opacity .3s .42s}
+.stacked .trio{left:50%;translate:-50% 0;top:8px}
+.stacked .cheer{left:0;bottom:8px;width:236px}
+.stacked .more{right:15px;top:128px}
+.stacked #verdict.risen .trio{gap:4px;top:70px}.stacked #verdict.risen .trio .lamp{width:70px;height:99px}
+/* 黄金獣が火をくれる */
+.lion,.gifted{display:none}
+#verdict.given{background:radial-gradient(circle at 76% 60%,#5a2a18,#120a18 70%)}
+#verdict.given .lion{display:block;right:34px;bottom:-4px;width:138px;height:138px;transform-origin:50% 100%;filter:drop-shadow(0 0 9px #ffcf6b99)}
+#verdict.given .lion svg{width:100%;height:100%;overflow:visible}
+#verdict.given .gifted{display:block;left:-20px;top:-20px;width:40px;height:40px;filter:drop-shadow(0 0 9px #ffd65e)}
+.gifted .lamp{width:100%;height:100%}.gifted .lamp :is(.cap,.cord,.tail,.rib,.paper,.glow){display:none}.gifted .fire{transform:scale(2.2) translate(0,-4px);stroke:#ff9440;stroke-width:3}
+#verdict.given .more{display:none}
+.stacked #verdict.given .lion{right:50px;bottom:92px}

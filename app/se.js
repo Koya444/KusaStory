@@ -47,6 +47,14 @@ const se=(()=>{
   else if(c===3){snd(0,'taiko',.42,1.12);snd(220,'voice'+now.hero,.3)}
   else if(c===4){snd(0,'flare',.55)}
  }
+ // 継続ジャッジ。静かなときは、ほんとうに静か。あと１つのときは、心音が重なる
+ function trial(s,step){
+  const {tone,odd}=s.judge,edge=s.lamps===2&&!s.upper
+  if(tone===1)snd(120,'rise',.14+step*.05,.8+step*.12)
+  if(tone===2){snd(0,'taiko',.35+step*.12,.85+step*.12);snd(150,'rise',.24+step*.08,.85+step*.15)}
+  if(odd&&step===3)snd(700,'sparkle',.09,1.5)
+  if(edge)for(let i=0;i<2;i++)snd(80+i*520,'beat',.5+step*.13)
+ }
  function spin(s){
   const p=s.pending,key=s.spins+':'+Number(!!p.replaying)
   if(spinKey===key)return
@@ -59,7 +67,14 @@ const se=(()=>{
    }else{
     if(reelsOn(s))play('lever',.24*soft(s))
     if(wide(s)&&p.mode==='freeze'){
-     const ice=reelRules.ice
+     const ice=reelRules.iceOf(p)
+     if(p.long){
+      // 種が落ちて、３匹の足音、芽がのびるたびに音が上がる。そのあと、完全な無音
+      snd(ice.seed+700,'sparkle',.3,.7);snd(ice.seed+760,'stop',.5,.5)
+      ice.walk.forEach((ms,i)=>{snd(ms,'taiko',.3,.8+i*.1);snd(ms+140,'voice'+(p.hero+1+i)%3,.24,.9)})
+      ice.grow.forEach((ms,i)=>{snd(ms,'rise',.3+i*.1,.75+i*.17);snd(ms+60,'beat',.7+i*.08)})
+      snd(ice.title,'addbig',.8)
+     }
      for(const ms of ice.beats)snd(ms,'beat',.95)
      snd(ice.title-1100,'swell',.8)
      snd(ice.title,'impact',1);for(const h of [0,1,2])snd(ice.title+330+h*150,'voice'+(p.hero+1+h)%3,.45,1.05+.06*h)
@@ -67,6 +82,7 @@ const se=(()=>{
      if(!p.hand)snd(ice.stops[2]-1100,'swell',.85)
     }else if(wide(s)&&p.from){notice(p.from);later(reelRules.rise,()=>notice(3))}
     else if(wide(s))notice(p.cue)
+    if(wide(s)&&p.back&&s.judge)trial(s,reelRules.trial+1-p.back)
     if(wide(s)&&p.mode==='aim')snd(reelRules.open,'replay',.32,1.3)
    }
   }
@@ -93,6 +109,12 @@ const se=(()=>{
   const wait=!turn?0:won?(f.special?reelRules.skillHit:0)+1300:fight(s,f)+(f.status==='active'?0:1300)
   // 「フィーバー！！」と叫ぶのは、豊穣ラッシュに突入した瞬間だけ
   if(s.notice==='rush')snd(260,'fever',1)
+  if(s.notice==='lamp'){
+   const g=reelRules.gift(f),t=g+reelRules.toss+reelRules.verdict.fire,n=s.lamps
+   snd(g+120,'rise',.5,1.15);snd(t,'impact',.8+n*.1);snd(t+50,'flare',.42+n*.1,.9+n*.1);snd(t+420,'payout',.42,1.1)
+   for(let i=0;i<3;i++)snd(t+240+i*130,'voice'+(s.hero+1+i)%3,.4,1+.06*i)
+   snd(t+1500,'fever',1)
+  }
   if(s.notice==='upper'){
    const lead=f.special?2600:1000
    snd(lead,'swell',.48);snd(lead+720,'flare',.64)
@@ -175,7 +197,20 @@ const se=(()=>{
   }
   if(s.event==='reveal'){
    clear()
-   if(s.notice==='return'){sure(false);grand(s,3)}
+   if(s.notice==='return'){
+    const T=reelRules.verdict,n=s.upper?2:s.lamps
+    if(s.risen){
+     sure(true);snd(T.third,'impact',1);snd(T.third+80,'flare',.6);snd(T.rise-900,'swell',.65)
+     snd(T.rise,'addbig',.75);for(let i=0;i<3;i++)snd(T.rise+300+i*175,'sparkle',.36,.85+i*.2)
+     snd(T.rise+900,'yatta',.8)
+    }else{
+     snd(0,'rise',.45,1.1);snd(T.fire,'impact',.8+n*.1);snd(T.fire+50,'flare',.42+n*.1,.9+n*.1)
+     snd(T.fire+430,n===2?'addbig':'add',.85);snd(T.fire+620,'payout',.42,1+n*.08)
+     for(let i=0;i<3;i++)snd(T.fire+240+i*130,'voice'+(s.hero+1+i)%3,.4,1+.06*i)
+    }
+    if(s.rush)snd(s.risen?T.rise+2300:T.fire+1500,'fever',1)
+   }
+   else if(s.lamps===0&&before?.back){snd(150,'rise',.2,.8);snd(900,'miss',.24,.6);snd(1000,s.hint?'sparkle':'replay',.32,s.hint?1.1:.55)}
    else if(s.hint)play('sparkle',.4,s.hint==='nap'||s.hint==='bath'?.86:1.16)
    else play('replay',.32,.55)
   }

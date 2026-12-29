@@ -12,7 +12,7 @@ const harvest=(()=>{
   return '<div class="bank '+speed+'">'+tile+tile+'</div>'
  }
  const sky='<div class="firmament"><div class="corona"></div><div class="aurora"></div>'+many(7,i=>'<i style="--y:'+(5+i*10)+'px;--lag:-'+i*.83+'s;--speed:'+(3+i%3*.71)+'s"></i>')+clouds('far')+clouds('near')+'</div>'
- scene.innerHTML=sky+windmill+'<div class="wheat">'+wheat+wheat+'</div><div class="team"></div>'+glitter+'<div class="skyLabel">天穹草原 <b>×10</b></div>'
+ scene.innerHTML=sky+windmill+'<div class="wheat">'+wheat+wheat+'</div><div class="team"></div>'+glitter+'<div class="skyLabel">天穹草原 <b>×8</b></div>'
  const team=scene.querySelector('.team')
  let links=[],signature='',entry,clearAward,previous
  function cast(s,h,joy){
@@ -63,10 +63,10 @@ const harvest=(()=>{
   prize.animate(Array.from({length:10},(_,i)=>({translate:i%9?(i%2?1:-1)*power*(1-i/10)+'px '+((i%3)-1)*power*.8*(1-i/10)+'px':'0 0'})),{duration:power>8?460:280,delay})
  }
  function ascend(s){
-  const bonus=s.entryG===0?'上限50G':'＋'+(s.entryG??5)+'G'
+  const bonus=s.risen?s.at+'G':s.entryG===0?'上限50G':'＋'+(s.entryG??5)+'G'
   award.className='ascension'
-  award.setAttribute('aria-label','天穹草原　'+bonus+'　配当10倍　豊穣ラッシュ３G')
-  award.innerHTML='<div class="zenith">'+sky+'<div class="crownRay"></div><strong>天穹草原</strong><div class="skyTeam">'+many(3,i=>'<div class="pal" style="--i:'+i+'">'+cast(s,(s.hero+2+i)%3,true)+'</div>')+'</div><b>'+bonus+'　×10</b><small>豊穣ラッシュ ３G'+(s.converted?'　＋'+s.converted.toLocaleString()+'くさ':'')+'</small></div>'
+  award.setAttribute('aria-label','天穹草原　'+bonus+'　配当８倍'+(s.rush?'　豊穣ラッシュ３G':''))
+  award.innerHTML='<div class="zenith">'+sky+'<div class="crownRay"></div><strong>天穹草原</strong><div class="skyTeam">'+many(3,i=>'<div class="pal" style="--i:'+i+'">'+cast(s,(s.hero+2+i)%3,true)+'</div>')+'</div><b>'+bonus+'　×8</b><small>'+(s.rush?'豊穣ラッシュ ３G':'')+(s.converted?'　＋'+s.converted.toLocaleString()+'くさ':'')+'</small></div>'
   award.hidden=false
   clearTimeout(clearAward)
   clearAward=setTimeout(()=>{award.hidden=true;award.replaceChildren()},3750)
@@ -89,9 +89,11 @@ const harvest=(()=>{
    scene.hidden=true
    return
   }
-  if(!s.quiet&&s.event==='win'&&(s.notice==='upper'||s.notice==='escape'||s.notice==='at'&&!previous)){
+  if(!s.quiet&&s.event==='win'&&(s.notice==='upper'||s.notice==='lamp'||s.notice==='escape'||s.notice==='at'&&!previous)){
    const ms=(s.fight?.special?2600:1000)+(s.notice==='at'&&s.lastBattleSpin===s.spins?reelRules.sure.lull(s.fight):0)
    entry=setTimeout(()=>{entry=null;show(s);if(s.active&&s.notice==='upper')ascend(s)},ms)
+  }else if(!s.quiet&&s.event==='reveal'&&s.risen){
+   entry=setTimeout(()=>{entry=null;show(s);if(s.active)ascend(s)},reelRules.verdict.rise)
   }else if(!entry)show(s)
   previous=s.at
   if(!s.quiet&&s.event==='win'&&s.added>0)announce(s)

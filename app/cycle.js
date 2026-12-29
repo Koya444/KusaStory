@@ -1,9 +1,14 @@
 'use strict'
 const battle=require('./battle')
 const daily=require('./daily')
+const gear=require('./gear')
 const ceiling=450,fakes=45,roam=[16,12,9]
 // ATは珍しく、そのぶん１回転の配当が重い
-const pay=5,games=12
+const pay=4
+// ATは１セットずつ。終わるたびに３回転の継続ジャッジがあり、続くと灯ろうが１つともる。３つで天穹草原へ
+// sets：続いたあとの回転数（1000分率）。sky：天穹草原の継続率。king・cherry・ticket・rush：黄金獣・チェリー上乗せ・ラッシュの分母
+const tune={first:10,sets:[[5,750],[8,180],[12,50],[20,15],[50,5]],sky:77,rush:20,king:20,cherry:40,ticket:40}
+const games=tune.first,trialSpins=3,lampGoal=3
 // 残りが rich を超えたら、7は回転ではなく大量のくさで返す（ラッシュ突入のときは別）。稼ぎを変えずに、残りがちゃんと減るようにする
 const rich=30,jackpot=2500
 const upperCap=50,upperEntry=5,perGame=300
@@ -38,7 +43,7 @@ function temper(s,p){
 }
 // Keep the entry draw with the spin, including potential skill-stop triples.
 function ticket(p,draw){
- return p.faces[0]===4&&draw(p.mode==='freeze'?3:20)===0
+ return p.faces[0]===4&&(p.star?draw(p.mode==='freeze'?30:200)<13:draw(p.mode==='freeze'?3:tune.ticket)===0)
 }
 // 上乗せ。普段は小さく、ごくまれに大きい。１割で次の上乗せが連鎖し、上限はない。[回転数, 重み(1000分率)]
 const tables={
@@ -52,19 +57,39 @@ function roll(table,draw){
  let n=draw(1000)
  return table.find(([,w])=>(n-=w)<0)[0]
 }
-function chain(table,draw){
+// link：三日月の鎌が目ざめていると、つぎにつながりやすい
+function chain(table,draw,link){
  const out=[roll(table,draw)]
- while(draw(10)===0)out.push(roll(table,draw))
+ while(link?draw(20)<3:draw(10)===0)out.push(roll(table,draw))
  return out
 }
 // 目押しの結果で変わる分も含めて、回転の始めに全部決めておく
-function boosts(draw,rush,upper=false){
+function boosts(draw,rush,upper=false,link=false){
  if(upper&&rush)return {miss:[1],triple:[2],seven:[5]}
- return rush?{miss:chain(tables.rush,draw),triple:chain(tables.rushTriple,draw),seven:chain(tables.rushSeven,draw)}
-  :{miss:[],cherry:draw(12)===0?chain(tables.cherry,draw):[],seven:chain(tables.seven,draw)}
+ return rush?{miss:chain(tables.rush,draw,link),triple:chain(tables.rushTriple,draw,link),seven:chain(tables.rushSeven,draw,link)}
+  :{miss:[],cherry:draw(tune.cherry)===0?chain(tables.cherry,draw,link):[],seven:chain(tables.seven,draw,link)}
+}
+// 継続ジャッジ。答えと見せ方は、始まりの時点で決まっている
+// tone：0静か 1ぬくもり 2熱い。静かなまま続くこともある
+const tones={win:[25,70],lose:[55,95]}
+function trial(s,draw){
+ const keep=(s.upper?tune.sky:daily.rules(s).keep)+(gear.awake(s,'bow')?5:0)
+ const win=draw(100)<keep,n=draw(100),[a,b]=tones[win?'win':'lose']
+ return {win,tone:n<a?0:n<b?1:2,games:roll(tune.sets,draw),rush:draw(tune.rush)===0}
+}
+// v0.45までのセーブ。残照の残りはそのまま、答えだけ引きなおす。伏せてあった答えは変えない
+function adopt(s,draw){
+ s.lamps??=s.upper?lampGoal:0
+ if(s.pending&&s.pending.backRoll!==undefined){delete s.pending.backRoll;delete s.pending.rescue;s.pending.back=Math.min(s.back||1,trialSpins)}
+ if(s.back&&!s.judge){
+  s.back=Math.min(s.back,trialSpins);s.judge=trial(s,draw)
+  if(s.returnGames!==undefined)Object.assign(s.judge,{win:s.returnGames>0},s.returnGames?{games:s.returnGames}:{})
+ }
+ delete s.returnGames
+ return s
 }
 function startAT(s){
- s.upper=false;s.challenged=false
+ s.upper=false;s.challenged=false;s.lamps=0;delete s.judge
  s.at=games;s.atTotal=0;s.rush=0;s.rushTotal=0;s.notice='at'
 }
 function settleAT(s,p,draw){
@@ -90,7 +115,7 @@ function settleAT(s,p,draw){
  }
  s.at+=s.added
  if(s.at&&!s.added&&p.kingHit&&battle.king(s))s.notice='king'
- if(!s.at){s.upper=false;s.back=5;s.notice='end'}
+ if(!s.at){s.back=trialSpins;s.judge=trial(s,draw);s.notice='end'}
 }
 // 前兆。３〜５回転かけて、空の色が育ち、仲間が集まる。結果は始まりの時点で決まっている。
 // grade：1青 2緑 3赤 4虹。虹はAT直撃のときだけ。
@@ -106,6 +131,9 @@ function brew(s){
  if(b.step<b.end){
   b.step++
   b.grade=Math.max(1,Math.round(b.top*b.step/b.total))
+ }else if(b.ring){
+  // 消えるはずの前兆を、鈴が呼びもどす
+  Object.assign(b,{ring:false,fade:false,real:true,end:b.total,top:3,rung:s.spins})
  }else if(b.fade)s.brew=null
  else b.ripe=true
 }
@@ -115,43 +143,48 @@ function open(s){
  if(!b?.ripe)return false
  s.brew=null;s.notice=''
  if(b.direct)startAT(s)
- else if(b.real&&battle.enterCZ(s))s.notice='cz'
+ else if(b.real&&battle.enterCZ(s)){
+  s.notice='cz'
+  if(gear.awake(s,'crown')){const f=s.fight;f.struck=Math.ceil(f.left*.1);f.left-=f.struck}
+ }
  return true
 }
-// The role is evaluated after any skill stop. Both tickets are fixed at spin start.
-function comeback(p){
- const kinds=new Set(p.faces).size
- if(kinds===1&&p.faces[0]===4)return 12
- const threshold=kinds===1?(p.faces[0]===2?16:6):kinds===2?1:0
- return p.backRoll<threshold||p.rescue?6:0
-}
-function restore(s,games){
- s.back=0
- s.at=games
- s.notice=games?'return':'over'
-}
+// 答えを開く。続けば、つぎのセットが始まる
 function reveal(s){
  if(s.notice!=='curtain')return false
- restore(s,s.returnGames)
- delete s.returnGames
+ const j=s.judge||{win:false}
+ s.back=0;delete s.judge
+ if(!j.win){s.lamps=0;s.upper=false;s.notice='over';return true}
+ s.notice='return'
+ s.at=j.games
+ if(s.lamps<lampGoal){
+  s.lamps++
+  s.risen=s.lamps===lampGoal&&!s.upper
+  if(s.risen)s.upper=true
+  // 黄金獣は、１セットに１度まで。天穹草原には出ない
+  s.challenged=s.upper
+ }
+ if(j.rush){s.rush=3;s.rushTotal=0}
  return true
 }
 function complete(s,p,draw){
- s.notice='';s.added=0;s.chain=[];s.converted=0
- if(p.backRoll!==undefined){
-  const games=comeback(p)
-  if(s.back===1){
-   // Keep the lock through END. No extra click or new spin is needed to reveal.
-   s.returnGames=games;s.notice='curtain'
-  }else if(games)restore(s,games)
-  else s.back--
+ s.notice='';s.risen=false;s.added=0;s.chain=[];s.converted=0
+ if(p.back){
+  // ジャッジの間の777は、継続に豊穣ラッシュまでつく
+  s.judge??=trial(s,draw)
+  if(p.faces.every(f=>f===4))Object.assign(s.judge,{win:true,rush:true,tone:2})
+  if(s.back>1)s.back--
+  else s.notice='curtain'
   return
  }
  // 黄金獣戦の配当だけを計上。残りGと上乗せ抽選は休止。
  if(p.at&&p.run!==undefined&&p.run===s.run&&s.fight?.king){
   s.atTotal+=p.value
   if(s.fight.status==='won'){
-   s.upper=true;s.rush=3;s.rushTotal=0;s.notice='upper'
+   // 倒すと、たてがみの火が灯ろうをひとつともす。３つめなら、そのまま天穹草原へ
+   s.lamps=Math.min(lampGoal,(s.lamps||0)+1);s.rush=3;s.rushTotal=0
+   if(s.lamps<lampGoal){s.notice='lamp';return}
+   s.upper=true;s.notice='upper'
    s.entryG=Math.min(upperEntry,Math.max(0,upperCap-s.at))
    s.at+=upperEntry
    s.converted=migrateUpper(s)
@@ -172,6 +205,7 @@ function complete(s,p,draw){
  if(p.mode==='freeze'&&p.run===undefined){
   s.brew=null;s.reserved=false;s.drought=0
   startAT(s)
+  if(p.long){s.lamps=lampGoal;s.upper=true;s.challenged=true;s.at=upperCap}
   return
  }
  if(s.brew){brew(s);return}
@@ -185,8 +219,11 @@ function complete(s,p,draw){
   s.drought=0;s.reserved=false
  }else if(p.run===undefined){
   // Only idle spins can start a roaming enemy or a false omen.
-  if(draw(fakes)===0)s.brew=begin(false,draw)
+  if(draw(fakes)===0){
+   s.brew=begin(false,draw)
+   if(s.brew.fade&&gear.awake(s,'bell')&&draw(5)===0)s.brew.ring=true
+  }
   else if(draw(roam[p.phase??0])===0&&battle.encounter(s,draw))s.notice='encounter'
  }
 }
-module.exports={upperCap,migrateUpper,complete,ticket,reveal,open,boosts,temper,rich,pay,games,ceiling,tables}
+module.exports={adopt,tune,tones,trial,trialSpins,lampGoal,upperCap,migrateUpper,complete,ticket,reveal,open,boosts,temper,rich,pay,games,ceiling,tables}

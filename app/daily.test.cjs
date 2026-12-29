@@ -30,7 +30,7 @@ for(const [ticket,n] of [[25,666],[90,456],[500,0]]){
  const s={spins:44,notice:'return',grass:20}
  d.roll(s,()=>99,day)
  a.equal(d.award(s,()=>a.fail('return')),'')
- s.notice='curtain';s.returnGames=0
+ s.notice='curtain';s.judge={win:false}
  a(c.reveal(s))
  const k=d.award(s,()=>ticket)
  a.equal(s.grass,20+n)
@@ -81,7 +81,7 @@ vm.runInNewContext(source+`
  save=()=>{this.snapshot=JSON.stringify(s);return true}
  debt.init(battle.init(gear.init(s)))
  daily.roll(s,()=>99)
- Object.assign(s,{notice:'curtain',returnGames:0,spins:100,atTotal:500,grass:500})
+ Object.assign(s,{notice:'curtain',judge:{win:false},spins:100,atTotal:500,grass:500})
  open('curtain')
  open('curtain')
 `,host)

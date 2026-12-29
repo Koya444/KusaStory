@@ -31,10 +31,9 @@ const signal=(()=>{
   if(s.quiet||!s.active||p?.mode==='freeze'){
    cancel();epoch=undefined;document.body.dataset.heat='';return
   }
-  if((s.event==='reveal'||s.event==='win')&&s.notice==='return'){
+  if(s.event==='reveal'&&s.notice==='return'){
    cancel();epoch=undefined
    document.body.dataset.encore='return'
-   beam({hero:s.hero},4,'rescue')
    fade=setTimeout(()=>{document.body.dataset.heat='';cancel()},2460)
    return
   }

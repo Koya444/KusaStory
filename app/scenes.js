@@ -134,7 +134,7 @@ const scenes=(()=>{
   if(s.warn)say('あと '+num(s.warn)+' 足りない…')
   // 確定の光や、直前の静けさには重ねない
   if(s.stuck?.length){
-   const wait=s.notice==='at'||s.notice==='return'?7000:0,ids=s.stuck
+   const n=s.notice,ids=s.stuck,wait=n==='at'?7000:n==='upper'?6700:n==='return'?reelRules.hold(s)+200:n==='lamp'?reelRules.gift(s.fight)+reelRules.toss+reelRules.hold(s):0
    if(wait)memoTimer=setTimeout(()=>commemorate(ids),wait);else commemorate(ids)
   }
   if(!s.active&&!host.hidden)clear()

@@ -6,7 +6,7 @@ for(const perfect of [false,true]){
  const games=[]
  let entries=0
  for(let i=0;i<10000;i++){
-  const s={...m.fresh(),total:1000000,at:12,atTotal:0}
+  const s={...m.fresh(),total:1000000,at:c.games,atTotal:0}
   let entered=false
   while(s.at){
    if(!m.play(s,draw))throw Error('Stock exhausted')

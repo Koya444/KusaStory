@@ -105,6 +105,9 @@ const gear = (()=>{
   s.socket??=[null,null,null]
   s.dust??=0
   s.levels??={}
+  // 覚醒した証。夜逃げで品をなくしても、これだけは残る
+  s.medals??={}
+  for(const id in s.levels)if(s.levels[id]>=5)s.medals[id]=true
   s.outfits??=Array.from({length:3},()=>[null,null,null])
   return s
  }
@@ -115,6 +118,31 @@ const gear = (()=>{
   if(!m)return {price:it.price,lv:1}
   if(!m.ids.flat().includes(it.id))return null
   return m.hot?.id===it.id?{price:Math.ceil(it.price*(100-m.hot.off)/100),lv:m.hot.lv,hot:true}:{price:it.price,lv:1}
+ }
+ // 覚醒。★５まで鍛えて、いま着けている品だけが力を出す。数字は下の表どおりで、町や相棒では変わらない
+ const skills={
+  rainbow:['虹を射抜く','777が 1.3倍'],dewdrop:['虹の導き','777が 1.2倍'],moon:['月の加護','フリーズ 1.5倍'],
+  moonsickle:['月光の一閃','上乗せが つづく'],stardust:['星の祝福','ラッシュ突入 1.3倍'],cloud:['天空への道','黄金獣 1.3倍'],
+  sickle:['熟練の手さばき','草そろい 1.4倍'],bell:['幸運の音色','消えた前兆を よぶ'],bow:['七転び八起き','ATが つづきやすい'],
+  bag:['へそくり','返済の1割が もどる'],icicle:['氷結','敵を こおらせる'],crown:['王者の風格','ヌシに 先制の一撃'],straw:['農夫の知恵','くさ回しが お得に']
+ }
+ const awake=(s,id,h=s.hero)=>s.levels?.[id]>=5&&!!s.outfits?.[h]?.includes(id)
+ const resonant=s=>awake(s,'rainbow')&&awake(s,'dewdrop')
+ // 普段の回転で、装備がリールを書きかえる。hit：成功　空ぶりもある（虹の共鳴だけは、必ず当たる）
+ function turn(s,draw){
+  const bow=awake(s,'rainbow'),dew=awake(s,'dewdrop')
+  if(bow||dew){
+   const n=draw(1000)
+   if(bow&&dew){if(n<20)return {by:'both',hit:true,face:4}}
+   else if(n<(bow?6:4))return {by:bow?'rainbow':'dewdrop',hit:true,face:4}
+   if(n>=20&&n<36)return {by:bow&&(!dew||n%2)?'rainbow':'dewdrop',hit:false}
+  }
+  if(awake(s,'sickle')){
+   const n=draw(1000)
+   if(n<20)return {by:'sickle',hit:true,face:0}
+   if(n<40)return {by:'sickle',hit:false}
+  }
+  return null
  }
  const charms=[
   {key:'fang',name:'牙のお守り',price:900,effect:'次のCZの間、攻撃＋15'},
@@ -137,6 +165,7 @@ const gear = (()=>{
    const deal=lv?{price:cost(it,lv),lv:lv+1}:offer(s,it)
    if(!deal||s.grass<deal.price||op.price!==undefined&&op.price!==deal.price)return false
    s.grass-=deal.price;s.levels[it.id]=deal.lv
+   if(deal.lv>=5)(s.medals??={})[it.id]=true
    if(!lv)set[it.slot]=it.id
   }else if(op.type==='wear'&&lv)set[it.slot]=it.id
   else if(op.type==='off'&&set[it.slot]===it.id)set[it.slot]=null
@@ -149,6 +178,6 @@ const gear = (()=>{
   const v=gem(s)
   return (v?.id===5&&count===1?v.power:0)+items.reduce((n,it)=>n+(s.outfits[s.hero][it.slot]===it.id&&check[it.when]?it.power*s.levels[it.id]:0),0)
  }
- return {charms,gem,gems,ranks,drop,costGem,stats,total,items,slots,init,cost,offer,change,bonus}
+ return {skills,awake,resonant,turn,charms,gem,gems,ranks,drop,costGem,stats,total,items,slots,init,cost,offer,change,bonus}
 })()
 if(typeof module!=='undefined')module.exports=gear

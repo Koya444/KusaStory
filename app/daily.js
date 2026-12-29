@@ -1,13 +1,13 @@
 'use strict'
 // Cumulative daily weights, then denominators for day/dusk/night, night exit chance (%),
-// last-hit comeback percentage in CZ and the draw range for the five return spins.
+// last-hit comeback percentage in CZ and the chance (%) that an AT set continues.
 const rows=[
- [35,[278,191,110],50,14,2900],
- [60,[257,177,102],32,16,690],
- [80,[228,156,90],32,23,365],
- [92,[200,137,80],22,27,218],
- [98,[174,120,69],15,34,149],
- [100,[148,102,58],10,40,100]
+ [35,[278,191,110],50,14,54],
+ [60,[257,177,102],32,16,56],
+ [80,[228,156,90],32,23,58],
+ [92,[200,137,80],22,27,60],
+ [98,[174,120,69],15,34,63],
+ [100,[148,102,58],10,40,67]
 ]
 function today(now){
  return now.getFullYear()*10000+(now.getMonth()+1)*100+now.getDate()
@@ -20,8 +20,8 @@ function roll(s,draw,now=new Date()){
  return true
 }
 function rules(s){
- const [,odds,nightExit,guts,back]=rows[(s.daily?.level??4)-1]
- return {odds,nightExit,guts,back}
+ const [,odds,nightExit,guts,keep]=rows[(s.daily?.level??4)-1]
+ return {odds,nightExit,guts,keep}
 }
 // One draw per completed AT session. Soft signals also appear on other settings.
 function hint(level,draw){

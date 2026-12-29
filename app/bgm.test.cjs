@@ -27,7 +27,9 @@ const say=async x=>{hear({...base,...x});await settle();run(1000);return ctx.bgm
  // 突入は、二次演出の一撃と同時に、曲の一番盛り上がる所から全開で入る
  const T=ctx.reelRules.sure,hit=async(x,ms)=>{at.currentTime=3;hear({...base,pending:null,...x});await settle();run(ms-60);a.equal(ctx.bgm.playing(),null,'一撃までは確定音だけ');run(160);a.equal(ctx.bgm.playing(),'at');a.equal(at.currentTime,ctx.bgm.tracks.at.drop);a(at.volume>.2)}
  hear({...base,event:'state',brew:{grade:4,step:3}});await hit({at:12,event:'open',notice:'at'},T.lead(5)+T.burst(5))
- await hit({at:12,event:'win',notice:'at'},T.lead(3)+T.burst(3));await hit({at:6,event:'reveal',notice:'return'},T.lead(3)+T.burst(3))
+ await hit({at:12,event:'win',notice:'at'},T.lead(3)+T.burst(3));await hit({at:6,event:'reveal',notice:'return',risen:true,upper:true},ctx.reelRules.verdict.rise)
+ // 継続は、灯ろうに火がつくのと同時に、曲が頭から戻る
+ hear({...base,back:1,notice:'curtain',pending:null,event:'win'});await settle();run(1500);a.equal(ctx.bgm.playing(),null);at.currentTime=3;hear({...base,pending:null,at:6,event:'reveal',notice:'return'});await settle();run(160);a.equal(ctx.bgm.playing(),'at');a.equal(at.currentTime,ctx.bgm.tracks.at.drop)
  const gold=ctx.bgm.tracks.gold.el;gold.currentTime=80;hear({...base,at:20,rush:3,event:'win',notice:'rush',pending:null});run(100);a.equal(ctx.bgm.playing(),'gold');a.equal(gold.currentTime,29);a(at.paused||at.volume<1)
  gold.currentTime=50;await say({at:19,rush:2});a.equal(gold.currentTime,50,'続きの回転では頭出ししない')
  console.log('bgm scenes, fade and sleep OK')

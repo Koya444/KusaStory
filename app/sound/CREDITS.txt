@@ -23,8 +23,13 @@
   se_grass.mp3    ほうきで落ち葉を掃く2
   ※一部は短く切って使用
 
+みんなの創作支援サイトTスタ（たつろー・Tスタ）  https://tnosite.com/
+  se_kyuin.mp3・se_kyuin5.mp3（AT確定）
+                  「キュイーン・当たり・パチスロ」 https://commons.nicovideo.jp/works/nc460361
+                  ※３連・５連に重ね、高さを変えて、自作の低い一撃を足して使用
+
 自作の効果音
-  se_kyuin.mp3・se_kyuin5.mp3（AT確定）　se_beat.mp3（答えの直前の鼓動）　se_rise.mp3（前兆）
+  se_beat.mp3（答えの直前の鼓動）　se_rise.mp3（前兆）
   se_impact.mp3（重い一撃）　se_swell.mp3（一撃の前のタメ）　se_flare.mp3（輝き）
   se_add.mp3・se_addbig.mp3（上乗せ）
 

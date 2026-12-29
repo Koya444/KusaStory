@@ -86,20 +86,26 @@ const debt=(()=>{
    }
    return flee(s,draw)
   }
-  s.grass-=cost;s.dun++;s.clock=0;s.stood=false;temper(s,draw)
+  const back=gears.awake(s,'bag')?Math.round(cost*.1):0
+  s.grass-=cost-back;s.dun++;s.clock=0;s.stood=false;temper(s,draw)
   const record=s.dun>s.best
   s.best=Math.max(s.best,s.dun)
   s.packs+=1+Math.floor(s.dun/3)
   if(s.dun%tripAt===0)s.packed=true
-  return {type:'paid',cost,dun:s.dun,record,next:bill(s)}
+  return {type:'paid',cost,dun:s.dun,record,next:bill(s),...(back?{back}:{})}
  }
  // くさ回し１回の値段。着けている装備の実測の見返りより、少しだけ高くしてある（ev-burn.cjsで確認できる）。
  const weight={straw:.1,cap:.15,crown:.45,sickle:.15,rod:.28,blade:.28,bow:.1,bell:.27,bag:.27,hood:.15,captain:.3,knit:.14,fox:.3,cloud:.32,mill:.23,anchor:.52,icicle:.26,candy:.3,rainbow:.6,clover:.29,shell:.24,bunny:.21,lantern:.38,stardust:.4,
   acorn:.23,leafsword:.15,sunflower:.16,morning:.24,wheat:.24,feather:.24,conch:.3,coral:.22,pearl:.42,earflap:.24,snowstaff:.52,pinecone:.24,flowerhat:.18,uchiwa:.28,goldfish:.27,moon:.45,moonsickle:.58,dewdrop:.52}
+ // 目ざめた装備の、当たりが増えるぶん。虹の弓と虹のしずくは、そろうとさらに増える
+ const lift={rainbow:.05,dewdrop:.04,moon:.09,moonsickle:.11,stardust:.09,bell:.12,crown:.03,cloud:.02,bow:.1,icicle:.02}
  function price(s){
-  const [a,b,c]=!(s.slain>=2)?[65,54,12]:s.slain>=3&&s.trips>0?[55,36,7]:[55,43,9]
+  const [a,b,c]=!(s.slain>=2)?[65,54,12]:s.slain>=3&&s.trips>0?[65,40,7]:[60,45,9]
   const power=h=>b*s.outfits[h].reduce((n,id)=>n+(id?weight[id]*(s.levels[id]||0):0),0)+(s.socket[h]===5&&s.stones[5]?c*(s.stones[5].rank+s.stones[5].plus):0)
-  return Math.round((a+Math.max(...[0,1,2].map(power)))/5)*5
+  const rise=h=>1+Object.keys(lift).reduce((n,id)=>n+(gears.awake(s,id,h)?lift[id]:0),0)+(gears.awake(s,'rainbow',h)&&gears.awake(s,'dewdrop',h)?.14:0)
+  const full=Math.max(...[0,1,2].map(h=>(a+power(h))*rise(h)))
+  // 麦わら帽子が目ざめていれば、少し安い。端数は切り上げて、見返りより安くしない
+  return gears.awake(s,'straw')?Math.ceil(full*.95/5)*5:Math.round(full/5)*5
  }
  const free=s=>!!(s.at||s.back)
  function toggle(s){

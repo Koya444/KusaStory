@@ -131,6 +131,9 @@ const battle=(()=>{
   b.hit=b.left?incoming(e,p.def,h,b.special):0
   if(b.cz)b.hit=Math.min(6+Math.ceil((b.level||0)/2),b.hit)
   if(b.king)b.hit=Math.min(b.charm?6:9,b.hit)
+  // つららの剣：敵がこおりついて、殴りかかれない
+  b.iced=!!(p.ice&&b.hit)
+  if(b.iced)b.hit=0
   b.hp=Math.max(0,b.hp-b.hit)
   // A lethal counterattack ends the fight before reflection.
   if(!b.missed&&h===1&&b.hit&&b.hp){

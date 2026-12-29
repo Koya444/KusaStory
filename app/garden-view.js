@@ -44,6 +44,11 @@ function bed(front){
  for(const f of all)if(f.y>318)f.k=.5
  return all.filter(f=>front===(f.y>318)).map(f=>'<use href="#f'+f.id+'" x="'+(f.x-30*f.k).toFixed(1)+'" y="'+(f.y-70*f.k).toFixed(1)+'" width="'+(60*f.k).toFixed(1)+'" height="'+(72*f.k).toFixed(1)+'"/>').join('')
 }
+// 当たりの花は、いちばん手前で光る
+function crown(){
+ const n=g.stars.length
+ return g.stars.slice(-12).map(([id],i)=>{const k=n-Math.min(12,n)+i,x=16+((k*.6180339+.06)%1)*368,y=335+k%3*2;return '<circle cx="'+x.toFixed(1)+'" cy="'+(y-29)+'" r="21" fill="#fff6c4" opacity=".55"/><use href="#f'+id+'" x="'+(x-20).toFixed(1)+'" y="'+(y-47)+'" width="40" height="48"/>'}).join('')
+}
 function friends(){
  $('friends').replaceChildren(...spots.map(([x,y],h)=>{
   const b=document.createElement('button');b.style.cssText='left:'+x+'px;top:'+y+'px';b.setAttribute('aria-label',names[h])
@@ -54,43 +59,72 @@ function friends(){
   return b
  }))
 }
+// まだの花が、どんなときに咲くか。言葉にはせず、絵で見せる
+const clue=id=>flowerArt.hint[id===garden.night?'night':id>=26?'best':id>=20?'gold':Object.keys(garden.cues).find(k=>garden.cues[k]===id)]||''
+// 花かんむり。さわると、３匹がかぶる・はずす
+function wreaths(){
+ $('wreaths').replaceChildren(...garden.sets.map((ids,n)=>{
+  const b=document.createElement('button'),have=g.wreaths.includes(n),got=ids.filter(id=>g.kinds[id]).length
+  b.className=have?s.wreath===n?'on':'':'none';b.disabled=!have
+  b.innerHTML=flowerArt.wreath(n)+(have?'':'<em>'+ids.map((id,i)=>'<i'+(i<got?' class="lit"':'')+'></i>').join('')+'</em>')
+  b.setAttribute('aria-label',have?'花かんむりをかぶる・はずす':'まだもらっていない花かんむり（'+got+' / '+ids.length+'）')
+  b.onclick=()=>mate.act({type:'wreath',n})
+  return b
+ }))
+}
 function shelf(){
- $('shelf').replaceChildren(...garden.names.map((name,id)=>{
+ $('shelf').replaceChildren(...garden.all.map((name,id)=>{
   const n=g.kinds[id]||0,b=document.createElement('button')
-  b.className=(n?'':'none')+(fresh.includes(id)?' new':'');b.innerHTML=flowerArt.svg(id)+'<small>'+(n||'')+'</small>'
+  b.className=(n?'':'none')+(id>=20?' star':'')+(fresh.includes(id)?' new':'');b.innerHTML=flowerArt.svg(id)+(n?'<small>'+n+'</small>':clue(id)?'<i>'+clue(id)+'</i>':'')
   b.setAttribute('aria-label',n?name:'まだ見つけていない花');b.setAttribute('aria-pressed',pick===id)
   b.onclick=()=>{pick=pick===id?null:id;shelf()}
   return b
  }))
- const n=pick===null?0:g.kinds[pick],d=n&&String(g.first[pick])
- $('name').textContent=pick===null?'咲いた花 '+g.total.toLocaleString()+'本':n?garden.names[pick]:'？？？'
- $('found').textContent=pick===null?Object.keys(g.kinds).length+' / '+garden.names.length+' 種類':n?d.slice(0,4)+'.'+ +d.slice(4,6)+'.'+ +d.slice(6)+' にはじめて咲いた':''
+ // えらんだ花の名前と、はじめて咲いた日。まだの花は、きっかけの絵を大きく
+ const tag=$('tag'),n=pick===null?0:g.kinds[pick],d=n&&String(g.first[pick]);tag.hidden=pick===null
+ if(n)tag.innerHTML='<b>'+garden.all[pick]+'</b><small>'+d.slice(0,4)+'.'+ +d.slice(4,6)+'.'+ +d.slice(6)+'</small>'
+ else if(pick!==null)tag.innerHTML='<b>？</b>'+(clue(pick)?'<span>'+clue(pick)+'</span>':'')
 }
 function render(){
- const key=JSON.stringify([g.total,s.phase,s.outfits,s.levels,s.socket]);if(key===drawn)return
+ const key=JSON.stringify([s.wreath,g.wreaths,g.total,g.stars.length,s.phase,s.outfits,s.levels,s.socket]);if(key===drawn)return
  drawn=key
  $('field').innerHTML=scenery(g.total)+bed(false)+'</svg>'
- $('front').innerHTML=bed(true)
+ $('front').innerHTML=bed(true)+crown()
  const now=new Date();$('date').textContent=now.getFullYear()+'.'+(now.getMonth()+1)+'.'+now.getDate()
- friends();shelf()
+ friends();shelf();wreaths()
 }
 $('shutter').onclick=()=>{
  // 前の１枚の光や揺れが残っている間は、撮らない
  if($('photo').getAnimations().length||$('flash').getAnimations().length)return
  const {x,y,width,height}=$('photo').getBoundingClientRect();mate.act({type:'photo',x,y,width,height})
 }
-let doneTimer
+let doneTimer,keep
+function develop(src){
+ const slot=$('slot'),print=$('print');clearTimeout(keep);print.getAnimations().forEach(a=>a.cancel())
+ slot.className='';print.firstChild.src=src;print.hidden=false
+ // 機械らしく、すこしずつ送り出す。色は出てくる間にうかびあがる
+ print.animate([{transform:'translateY(186px)'},{transform:'none'}],{duration:1150,easing:'steps(14)'})
+ print.firstChild.animate([{filter:'brightness(1.7) saturate(.1)'},{filter:'none'}],{duration:1700,easing:'ease-in'})
+ $('shutter').animate([{translate:'0 0'},{translate:'1px 0'},{translate:'-1px 0'},{translate:'0 0'}],{duration:115,iterations:10})
+ keep=setTimeout(()=>{
+  slot.className='kept'
+  print.animate([{transform:'none'},{transform:'translate(118px,174px) scale(.25) rotate(5deg)'}],{duration:420,easing:'cubic-bezier(.3,0,.2,1)'})
+ },2700)
+}
+$('print').onclick=()=>mate.act('photos')
 mate.listen(data=>{
  const old=s;s=data;if(data.garden)g=data.garden
+ if(s.event==='wreath'&&s.view==='garden'){render();for(const b of $('friends').children)b.animate([{transform:'none'},{transform:'translateY(-13px) scale(.96,1.05)',offset:.45},{transform:'scale(1.05,.95)',offset:.8},{transform:'none'}],{duration:400,easing:'ease-out'});return}
  if(s.event==='photo'){
   if(!s.photo)return
   $('flash').animate([{opacity:1},{opacity:0}],{duration:420})
   $('photo').animate([{transform:'none'},{transform:'scale(.95) rotate(-1.600deg)',offset:.35},{transform:'none'}],{duration:520,easing:'ease-out'})
+  develop(s.photo)
   $('done').hidden=false;clearTimeout(doneTimer);doneTimer=setTimeout(()=>{$('done').hidden=true},2600)
  }
  if(!g||s.view!=='garden')return
  if(old?.view!=='garden'){
-  const kinds=Object.keys(g.kinds).map(Number),before=seen.get();fresh=before.length?kinds.filter(k=>!before.includes(k)):[];seen.set(kinds);pick=null;drawn=''
+  const kinds=Object.keys(g.kinds).map(Number),before=seen.get();fresh=before.length?kinds.filter(k=>!before.includes(k)):[];seen.set(kinds);pick=null;drawn='';clearTimeout(keep);$('print').hidden=true
  }
  render()
 })

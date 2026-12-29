@@ -27,7 +27,7 @@ const stickers=(()=>{
   ['seven','777',s=>!!s.faces?.every(x=>x===4)],
   ['freeze','時が止まった日',s=>s.result==='freeze'],
   ['rush','豊穣ラッシュ',s=>s.rush>0],
-  ['back','残照からの復活',s=>s.notice==='return'],
+  ['back','ともった灯ろう',s=>s.notice==='return'],
   ['trip','温泉旅行',s=>s.trips>0],
   ['paid','はじめての返済',s=>s.best>=1],
   ['tough','５回耐えた',s=>s.best>=5],

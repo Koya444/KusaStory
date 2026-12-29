@@ -34,7 +34,7 @@ const hushView=(()=>{
   if(s.event==='hush'){
    clearTimeout(ready)
    veil.hidden=false;veil.classList.remove('ready')
-   ready=setTimeout(()=>veil.classList.add('ready'),1200)
+   ready=setTimeout(()=>veil.classList.add('ready'),reelRules.breath(s))
   }
   if(!s.hush){clearTimeout(ready);veil.hidden=true}
   if(s.quiet){
@@ -42,9 +42,9 @@ const hushView=(()=>{
    grade=s.brew?.grade||0
    return
   }
-  if(s.event==='win'&&s.notice==='at'||s.event==='open'&&s.notice==='at'||s.event==='reveal'&&s.notice==='return'){
+  if(s.event==='win'&&s.notice==='at'||s.event==='open'&&s.notice==='at'||s.event==='reveal'&&s.risen){
    const n=reelRules.calls(s,grade)
-   confirm(n);grandView.play(s,n,s.event==='win'&&s.lastBattleSpin===s.spins?s.fight:null)
+   confirm(n);if(!s.risen)grandView.play(s,n,s.event==='win'&&s.lastBattleSpin===s.spins?s.fight:null)
   }else if(s.event==='win'&&s.notice!=='upper'&&(s.result==='freeze'||reelRules.windfall(s)))grandView.fever(s)
   else if(s.event==='spin'||!s.active)grandView.clear()
   grade=s.brew?.grade||0
